@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export default function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false);
+  const [useNative, setUseNative] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -35,6 +36,9 @@ export default function CustomCursor() {
     const hover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
 
+      // Regions flagged data-native-cursor show the browser's own cursor
+      setUseNative(!!target.closest("[data-native-cursor]"));
+
       setIsHovering(
         !!(
           target.tagName === "A" ||
@@ -61,6 +65,7 @@ export default function CustomCursor() {
       className="fixed top-0 left-0 pointer-events-none z-9999 border border-white flex items-center justify-center mix-blend-difference"
       style={{ x: sX, y: sY }}
       animate={{
+        opacity: useNative ? 0 : 1,
         width: isHovering ? 60 : 12,
         height: isHovering ? 60 : 12,
         backgroundColor: isHovering

@@ -1,9 +1,22 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
+  const pathname = usePathname();
+
+  // Clicking the link to the page you're already on scrolls it back to the top
+  // (each page scrolls inside its own <main>, not the window)
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href !== pathname) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const navItems = [
     { name: "About", href: "/about", hoverColor: "hover:text-indigo-400" },
     {
@@ -28,6 +41,7 @@ export default function Header() {
       <div className="pointer-events-auto">
         <Link
           href="/"
+          onClick={(e) => handleClick(e, "/")}
           className="text-xl md:text-2xl font-bold tracking-tighter text-white cursor-none group"
         >
           JO
@@ -42,7 +56,8 @@ export default function Header() {
           <Link
             key={item.name}
             href={item.href}
-            className={`text-[9px] md:text-[11px] font-mono uppercase tracking-[0.2em] md:tracking-[0.4em] text-white/40 transition-all duration-300 cursor-none ${item.hoverColor} hover:opacity-100 hover:scale-105`}
+            onClick={(e) => handleClick(e, item.href)}
+            className={`text-xs md:text-sm tracking-wide text-white/70 transition-all duration-300 cursor-none ${item.hoverColor} hover:opacity-100 hover:scale-105`}
           >
             {item.name}
           </Link>

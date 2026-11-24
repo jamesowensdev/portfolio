@@ -2,16 +2,20 @@
 
 import { motion } from "framer-motion";
 
-export default function ScrollIndicator() {
+export default function ScrollIndicator({
+  className = "bottom-12",
+}: {
+  className?: string;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 2.5 }}
-      className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
+      className={`absolute ${className} left-1/2 -translate-x-1/2 flex flex-col items-center gap-3`}
     >
-      <span className="text-[10px] font-mono uppercase tracking-[0.4em]text-orange-500/80">
-        Explore
+      <span className="text-xs tracking-wide text-orange-400">
+        Scroll
       </span>
 
       <div className="relative flex items-center justify-center">
@@ -24,7 +28,7 @@ export default function ScrollIndicator() {
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-orange-500/80"
+          className="text-orange-400"
           animate={{ y: [0, 6, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >

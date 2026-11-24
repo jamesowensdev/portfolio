@@ -134,10 +134,10 @@ export default function GeographicProfiling() {
       {/* LEFT PANEL: CONTROLS (Bottom on mobile) */}
       <div className="w-full md:w-1/3 p-4 md:p-6 border-t md:border-t-0 md:border-r border-white/10 bg-white/5 flex flex-col justify-between">
         <div>
-          <h3 className="font-mono text-[10px] text-indigo-400 tracking-widest uppercase mb-2">
-            ROSSMO_GP_MODEL
+          <h3 className="text-xs text-indigo-400 tracking-wide mb-2">
+            Rossmo geographic profiling model
           </h3>
-          <p className="text-[9px] text-white/50 leading-relaxed mb-6 font-mono">
+          <p className="text-xs text-white/50 leading-relaxed mb-6">
             Grid-based profiling utilising Dr. Kim Rossmo&apos;s complete
             formula. Click to add incident points. Confidence is calculated via
             inverse spatial variance (Hit Score Area).
@@ -146,10 +146,10 @@ export default function GeographicProfiling() {
           <div className="space-y-5">
             <div>
               <div className="flex justify-between items-end mb-1.5">
-                <label className="font-mono text-[9px] text-white/40 tracking-widest">
-                  BUFFER_ZONE (B)
+                <label className="text-xs text-white/60 tracking-wide">
+                  Buffer zone (B)
                 </label>
-                <span className="font-mono text-[10px] text-white">
+                <span className="text-xs text-white">
                   {bufferZone}m
                 </span>
               </div>
@@ -165,10 +165,10 @@ export default function GeographicProfiling() {
 
             <div>
               <div className="flex justify-between items-end mb-1.5">
-                <label className="font-mono text-[9px] text-white/40 tracking-widest">
-                  DECAY_OUTSIDE (f)
+                <label className="text-xs text-white/60 tracking-wide">
+                  Decay outside buffer (f)
                 </label>
-                <span className="font-mono text-[10px] text-white">
+                <span className="text-xs text-white">
                   {decayOutside.toFixed(1)}
                 </span>
               </div>
@@ -185,10 +185,10 @@ export default function GeographicProfiling() {
 
             <div>
               <div className="flex justify-between items-end mb-1.5">
-                <label className="font-mono text-[9px] text-white/40 tracking-widest">
-                  DECAY_INSIDE (g)
+                <label className="text-xs text-white/60 tracking-wide">
+                  Decay inside buffer (g)
                 </label>
-                <span className="font-mono text-[10px] text-white">
+                <span className="text-xs text-white">
                   {decayInside.toFixed(1)}
                 </span>
               </div>
@@ -205,17 +205,17 @@ export default function GeographicProfiling() {
 
             <div className="grid grid-cols-2 gap-4 pt-3 border-t border-white/10">
               <div>
-                <p className="font-mono text-[9px] text-white/40 tracking-widest mb-1">
-                  OBSERVATIONS
+                <p className="text-xs text-white/60 tracking-wide mb-1">
+                  Observations
                 </p>
-                <p className="font-mono text-xs text-white">{points.length}</p>
+                <p className="text-xs text-white">{points.length}</p>
               </div>
               <div>
-                <p className="font-mono text-[9px] text-white/40 tracking-widest mb-1">
-                  SPATIAL_CERTAINTY
+                <p className="text-xs text-white/60 tracking-wide mb-1">
+                  Spatial certainty
                 </p>
                 <p
-                  className={`font-mono text-xs ${confidence < 40 ? "text-red-400" : confidence < 75 ? "text-yellow-400" : "text-green-400"}`}
+                  className={`text-xs ${confidence < 40 ? "text-red-400" : confidence < 75 ? "text-yellow-400" : "text-green-400"}`}
                 >
                   {points.length === 0 ? "0%" : `${confidence}%`}
                 </p>
@@ -227,9 +227,9 @@ export default function GeographicProfiling() {
         <button
           onClick={clearData}
           disabled={points.length === 0}
-          className="mt-6 w-full py-2 border border-white/10 hover:border-red-500/50 hover:bg-red-500/10 transition-colors font-mono text-[9px] tracking-[0.2em] uppercase text-white/40 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer md:cursor-none"
+          className="mt-6 w-full py-2 border border-white/10 hover:border-red-500/50 hover:bg-red-500/10 transition-colors text-xs tracking-wide text-white/60 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer md:cursor-none"
         >
-          PURGE_TELEMETRY
+          Clear points
         </button>
       </div>
 
@@ -237,6 +237,7 @@ export default function GeographicProfiling() {
       <div
         ref={containerRef}
         onClick={handleMapClick}
+        data-native-cursor
         className="w-full md:w-2/3 aspect-[4/3] md:aspect-auto md:h-[450px] relative bg-[#050214] overflow-hidden cursor-crosshair touch-none"
       >
         <div className="absolute inset-0 opacity-20 bg-[linear-gradient(rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:30px_30px] pointer-events-none" />
@@ -270,8 +271,6 @@ export default function GeographicProfiling() {
             <motion.g
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
-              cx={anchor.x}
-              cy={anchor.y}
               className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)] transition-all duration-300"
             >
               <circle
@@ -283,6 +282,7 @@ export default function GeographicProfiling() {
                 strokeWidth="1.5"
                 strokeDasharray="3 3"
                 className="animate-spin-slow"
+                style={{ transformBox: "fill-box", transformOrigin: "center" }}
               />
               <circle
                 cx={anchor.x + GRID_SIZE / 2}
@@ -293,9 +293,9 @@ export default function GeographicProfiling() {
               <text
                 x={anchor.x + 20}
                 y={anchor.y + 4}
-                className="text-[10px] font-mono fill-red-400 tracking-widest drop-shadow-md"
+                className="text-xs fill-red-400 tracking-wide drop-shadow-md"
               >
-                ANCHOR_POINT
+                Estimated anchor point
               </text>
             </motion.g>
           )}
@@ -303,8 +303,8 @@ export default function GeographicProfiling() {
 
         {points.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <p className="font-mono text-[10px] tracking-widest text-white/20 uppercase border border-white/10 px-4 py-2 rounded-sm bg-black/20 backdrop-blur-sm">
-              Awaiting telemetry input...
+            <p className="text-xs tracking-wide text-white/70 border border-white/10 px-4 py-2 rounded-sm bg-black/20 backdrop-blur-sm">
+              Click the map to add sightings
             </p>
           </div>
         )}

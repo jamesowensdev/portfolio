@@ -145,19 +145,19 @@ export default function MovementComparison() {
       {/* HEADER BAR */}
       <div className="flex items-center justify-between p-3 border-b border-white/10 bg-white/5">
         <div>
-          <h3 className="font-mono text-[10px] text-orange-400 tracking-widest uppercase mb-0.5">
+          <h3 className="text-xs text-orange-400 tracking-wide mb-0.5">
             Animal Movement Simulator
           </h3>
-          <p className="font-mono text-[10px] text-white/80 tracking-tight">
+          <p className="text-xs text-white/80 tracking-tight">
             Pure Brownian vs. Correlated Random Walk
           </p>
         </div>
         <div className="flex items-center gap-4">
           <button
             onClick={resetSimulation}
-            className="font-mono text-[9px] text-white/40 hover:text-white transition-colors tracking-widest uppercase cursor-none"
+            className="text-xs text-white/60 hover:text-white transition-colors tracking-wide cursor-none"
           >
-            [ Reset ]
+            Reset
           </button>
         </div>
       </div>
@@ -168,10 +168,10 @@ export default function MovementComparison() {
         <div className="p-3 md:p-5 bg-[#050214] flex flex-col">
           <div className="flex justify-between items-start mb-3">
             <div>
-              <h4 className="font-mono text-[9px] text-indigo-400 tracking-widest uppercase">
+              <h4 className="text-xs text-indigo-400 tracking-wide">
                 Pure Brownian
               </h4>
-              <p className="text-[9px] text-white/40 font-mono mt-0.5">
+              <p className="text-xs text-white/60 mt-0.5">
                 Random direction at every step.
               </p>
             </div>
@@ -205,11 +205,11 @@ export default function MovementComparison() {
         <div className="p-3 md:p-5 bg-[#050214] flex flex-col">
           <div className="flex justify-between items-start mb-3">
             <div>
-              <h4 className="font-mono text-[9px] text-orange-400 tracking-widest uppercase">
+              <h4 className="text-xs text-orange-400 tracking-wide">
                 Correlated Random Walk
               </h4>
-              <p className="text-[9px] text-white/40 font-mono mt-0.5">
-                State: {currentStateLabel}
+              <p className="text-xs text-white/60 mt-0.5">
+                Behaviour: {currentStateLabel}
               </p>
             </div>
           </div>
@@ -243,10 +243,10 @@ export default function MovementComparison() {
       <div className="p-4 bg-white/5 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="w-full md:w-1/2">
           <div className="flex justify-between items-end mb-2">
-            <label className="font-mono text-[9px] text-white/40 tracking-widest uppercase">
-              Directional_Persistence
+            <label className="text-xs text-white/60 tracking-wide">
+              Turning angle
             </label>
-            <span className="font-mono text-[10px] text-white">
+            <span className="text-xs text-white">
               ±{maxTurnAngle}°
             </span>
           </div>
@@ -263,7 +263,7 @@ export default function MovementComparison() {
             {ALLOWED_ANGLES.map((angle, idx) => (
               <span
                 key={idx}
-                className={`text-[8px] font-mono uppercase transition-colors ${idx === angleIndex ? "text-orange-400" : "text-white/30"}`}
+                className={`text-[11px] transition-colors ${idx === angleIndex ? "text-orange-400" : "text-white/30"}`}
               >
                 {angle}°
               </span>
@@ -273,16 +273,16 @@ export default function MovementComparison() {
 
         <button
           onClick={() => setIsPlaying(!isPlaying)}
-          className="w-full md:w-1/3 py-2 border border-orange-500/30 hover:border-orange-500/80 hover:bg-orange-500/10 transition-colors font-mono text-[9px] tracking-[0.2em] uppercase text-orange-400 cursor-none flex items-center justify-center gap-2 shrink-0"
+          className="w-full md:w-1/3 py-2 border border-orange-500/30 hover:border-orange-500/80 hover:bg-orange-500/10 transition-colors text-xs tracking-wide text-orange-400 cursor-none flex items-center justify-center gap-2 shrink-0"
         >
           {isPlaying ? (
             <>
-              <span className="w-1.5 h-1.5 bg-orange-400" /> PAUSE_FEED
+              <span className="w-1.5 h-1.5 bg-orange-400" /> Pause
             </>
           ) : (
             <>
               <div className="w-0 h-0 border-t-[3px] border-t-transparent border-l-[5px] border-l-orange-400 border-b-[3px] border-b-transparent" />{" "}
-              INITIATE
+              Run simulation
             </>
           )}
         </button>

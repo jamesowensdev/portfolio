@@ -16,6 +16,8 @@ const PROJECTS = [
     accent: "text-indigo-400",
     border: "border-indigo-500",
     bgHover: "hover:bg-indigo-500/10",
+    arrowHover: "group-hover:text-indigo-400",
+    repoPrivate: false,
     description:
       "An individual/agent-based model simulating movement behaviour of a central place foraging (CPF) species in a dynamic ecosystem.",
     techStack: ["R", "terra", "tidyverse", "R6", "sf"],
@@ -36,6 +38,8 @@ const PROJECTS = [
     accent: "text-orange-400",
     border: "border-orange-500",
     bgHover: "hover:bg-orange-500/10",
+    arrowHover: "group-hover:text-orange-400",
+    repoPrivate: true,
     description:
       "A complete cross-language modelling pipeline for geographic profiling analysis.",
     techStack: [
@@ -68,6 +72,8 @@ const PROJECTS = [
     accent: "text-yellow-300",
     border: "border-yellow-400",
     bgHover: "hover:bg-yellow-400/10",
+    arrowHover: "group-hover:text-yellow-300",
+    repoPrivate: false,
     description: "The website you are currently viewing!",
     techStack: [
       "Next.js",
@@ -79,9 +85,8 @@ const PROJECTS = [
     ],
     repo: "https://github.com/jamesowensdev/portfolio",
     features: [
-      "Custom-built BFCache management for seamless, instant page transitions.",
       "Algorithmically driven Canvas and SVG animations calculating spatial dynamics at 60fps.",
-      "Fully responsive split-pane terminal aesthetic mimicking specialised GIS software. ",
+      "Responsive design with a scroll-driven sky that moves from sunset to night, and a canvas flock of starlings that scatters from the cursor.",
     ],
     image: "/code.jpg",
   },
@@ -94,6 +99,8 @@ const PROJECTS = [
     accent: "text-indigo-400",
     border: "border-indigo-500",
     bgHover: "hover:bg-indigo-500/10",
+    arrowHover: "group-hover:text-indigo-400",
+    repoPrivate: true,
     description:
       "Autonomous research pipeline to parse, tag and summarise academic papers using locally hosted llms.",
     techStack: [
@@ -148,7 +155,7 @@ export default function ProjectsPage() {
             SNAP SECTION 01: HEADER
         ========================================= */}
         <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 md:py-24 relative">
-          <header className="mb-12 md:mb-16">
+          <header className="mb-6 md:mb-8">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -156,8 +163,8 @@ export default function ProjectsPage() {
               className="flex items-center gap-4 mb-4"
             >
               <div className="h-px w-8 md:w-12 bg-yellow-400" />
-              <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.3em] md:tracking-[0.4em] text-yellow-300">
-                SRC // Index_03
+              <span className="text-xs md:text-xs tracking-wide text-yellow-300">
+                Projects
               </span>
             </motion.div>
 
@@ -177,7 +184,7 @@ export default function ProjectsPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="w-full max-w-3xl"
           >
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed font-light mb-6 text-orange-500">
                 Bridging the gap between ecology and technology
               </p>
@@ -186,7 +193,7 @@ export default function ProjectsPage() {
                 recently. These were made as part of my PhD research, to learn
                 new skills, or simply to make my day-to-day or research workflow
                 more efficient. <br></br> <br></br>
-                Select a directory to view the project specifications.
+                Select a project to see its details.
               </p>
             </div>
           </motion.div>
@@ -204,18 +211,13 @@ export default function ProjectsPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ root: scrollRef, once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}
-            className="w-full h-[75vh] md:h-[650px] bg-black/10 backdrop-blur-md border border-white/10 rounded-sm overflow-hidden flex flex-col md:flex-row shadow-2xl"
+            className="w-full h-[75vh] md:h-[650px] bg-black/25 backdrop-blur-md border border-white/10 rounded-sm overflow-hidden flex flex-col md:flex-row shadow-2xl"
           >
             {/* LEFT PANE: DIRECTORY NAVIGATION */}
             <nav className="w-full md:w-[30%] shrink-0 border-b md:border-b-0 md:border-r border-white/10 bg-white/[0.02] flex flex-col">
-              <div className="p-4 md:p-6 border-b border-white/10 bg-black/10 flex items-center gap-3">
-                <div className="flex gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/50" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/50" />
-                </div>
-                <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest ml-2">
-                  /root/projects
+              <div className="p-4 md:p-6 border-b border-white/10 bg-black/10">
+                <span className="text-sm font-semibold tracking-wide text-white/80">
+                  Selected projects
                 </span>
               </div>
 
@@ -232,9 +234,9 @@ export default function ProjectsPage() {
                       `}
                     >
                       <span
-                        className={`text-[10px] font-mono tracking-widest mb-1 transition-colors duration-300 ${isActive ? project.accent : "text-white/40"}`}
+                        className={`text-xs tracking-wide mb-1 transition-colors duration-300 ${isActive ? project.accent : "text-white/40"}`}
                       >
-                        FILE_0{project.id}
+                        {project.type}
                       </span>
                       <span
                         className={`font-medium tracking-tight transition-colors duration-300 ${isActive ? "text-white" : "text-white/60"}`}
@@ -261,7 +263,7 @@ export default function ProjectsPage() {
                   <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                     <div>
                       <h2
-                        className={`text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-2 bg-clip-text text-transparent bg-gradient-to-r ${activeProject.color} inline-block`}
+                        className={`text-sm font-medium tracking-wide mb-2 bg-clip-text text-transparent bg-gradient-to-r ${activeProject.color} inline-block`}
                       >
                         {activeProject.type}
                       </h2>
@@ -269,8 +271,8 @@ export default function ProjectsPage() {
                         {activeProject.title}
                       </h3>
                     </div>
-                    <span className="text-xs font-mono text-white/30 tracking-widest border border-white/10 px-3 py-1 rounded-full">
-                      BUILD_{activeProject.year}
+                    <span className="text-xs text-white/30 tracking-wide border border-white/10 px-3 py-1 rounded-full">
+                      {activeProject.year}
                     </span>
                   </div>
 
@@ -279,10 +281,9 @@ export default function ProjectsPage() {
                       src={activeProject.image}
                       alt={activeProject.title}
                       fill
+                      sizes="(min-width: 768px) 45vw, 100vw"
                       className="object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-700"
-                      unoptimized
                     />
-                    <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.4)_50%)] bg-[length:100%_4px] pointer-events-none mix-blend-overlay" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -292,9 +293,9 @@ export default function ProjectsPage() {
                       </p>
 
                       <h4
-                        className={`text-[10px] font-mono tracking-widest uppercase mb-4 ${activeProject.accent}`}
+                        className={`text-xs tracking-wide mb-4 ${activeProject.accent}`}
                       >
-                        Core_Features
+                        Key features
                       </h4>
                       <ul className="space-y-3 text-xs md:text-sm text-white/60 list-none pl-0">
                         {activeProject.features.map((feature, idx) => (
@@ -308,14 +309,14 @@ export default function ProjectsPage() {
 
                     <div className="md:col-span-4 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-6">
                       <div>
-                        <h4 className="text-[10px] font-mono text-white/40 tracking-widest uppercase mb-4">
-                          Tech_Stack
+                        <h4 className="text-xs text-white/40 tracking-wide mb-4">
+                          Technologies
                         </h4>
                         <div className="flex flex-wrap gap-2">
                           {activeProject.techStack.map((tech, idx) => (
                             <span
                               key={idx}
-                              className="text-[9px] font-mono text-white/60 bg-white/5 border border-white/10 px-2 py-1 rounded-sm"
+                              className="text-xs text-white/60 bg-white/5 border border-white/10 px-2 py-1 rounded-sm"
                             >
                               {tech}
                             </span>
@@ -324,18 +325,27 @@ export default function ProjectsPage() {
                       </div>
 
                       <div className="space-y-3 pt-4">
-                        {activeProject.repo && (
+                        {activeProject.repoPrivate ? (
+                          <div className="w-full p-3 border border-dashed border-white/10">
+                            <span className="block text-xs tracking-wide text-white/40">
+                              Private repository
+                            </span>
+                            <span className="block mt-1 text-xs text-white/30">
+                              Available on request
+                            </span>
+                          </div>
+                        ) : (
                           <a
                             href={activeProject.repo}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`flex items-center justify-between w-full p-3 border border-white/10 transition-colors duration-300 cursor-none group ${activeProject.bgHover}`}
                           >
-                            <span className="text-[10px] font-mono tracking-widest uppercase text-white/60 group-hover:text-white">
-                              View_Repository
+                            <span className="text-xs tracking-wide text-white/60 group-hover:text-white">
+                              View on GitHub
                             </span>
                             <svg
-                              className={`w-3 h-3 text-white/30 group-hover:${activeProject.accent} transition-colors`}
+                              className={`w-3 h-3 text-white/30 ${activeProject.arrowHover} transition-colors`}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"

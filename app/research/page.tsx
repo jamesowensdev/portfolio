@@ -14,7 +14,7 @@ export default function ResearchPage() {
         ========================================= */}
 
         <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 md:py-24 relative">
-          <header className="mb-12 md:mb-16">
+          <header className="mb-6 md:mb-8">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -22,8 +22,8 @@ export default function ResearchPage() {
               className="flex items-center gap-4 mb-4"
             >
               <div className="h-px w-8 md:w-12 bg-orange-500" />
-              <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.3em] md:tracking-[0.4em] text-orange-500">
-                Research_Logs // Index_02
+              <span className="text-xs md:text-xs tracking-wide text-orange-300">
+                Research
               </span>
             </motion.div>
 
@@ -33,7 +33,7 @@ export default function ResearchPage() {
               viewport={{ once: true }}
               className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter"
             >
-              GEOGRAPHIC PROFILING
+              Geographic Profiling for Wildlife Ecology
             </motion.h1>
           </header>
 
@@ -42,15 +42,15 @@ export default function ResearchPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-3xl"
+            className="w-full"
           >
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-yellow-300 font-light mb-6">
                 My core research investigates using geographic profiling (GP)
                 methods to identify wildlife breeding sites from sighting data
                 and assessing their efficacy across species and landscapes.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-8">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-8">
                 By assessing the performance of current Bayesian GP models using
                 simulated data, my aim is to find the breaking point at which
                 the models&apos; accuracy fails when applied to real-world
@@ -60,7 +60,7 @@ export default function ResearchPage() {
               </p>
 
               <p className="text-lg md:text-xl leading-relaxed text-indigo-400 font-light mb-0">
-                SPATIAL MODELS → ECOLOGICAL MODELS
+                From spatial models to ecological models
               </p>
             </div>
           </motion.div>
@@ -78,17 +78,17 @@ export default function ResearchPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-3xl"
+            className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 inline-block">
-              01 // What is Geographic Profiling?
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-200 to-purple-200 inline-block">
+              1. What is geographic profiling?
             </h2>
 
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
                 Theoretical Background
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-4">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
                 Geographic profiling is a technique developed in Criminology by
                 Dr Kim Rossmo to help deal with the information overload
                 associated with serial crimes. It allows law enforcement to more
@@ -97,7 +97,7 @@ export default function ResearchPage() {
                 <br></br>
                 The method is based on a few key concepts:
               </p>
-              <ul className="text-sm md:text-base text-white/60 leading-relaxed mb-4 space-y-4">
+              <ul className="text-sm md:text-base text-white/75 leading-relaxed mb-4 space-y-4">
                 <li>
                   <em className="text-yellow-300">
                     Principle of Least Effort{" "}
@@ -118,7 +118,7 @@ export default function ResearchPage() {
                   anchor point.
                 </li>
               </ul>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed">
                 Ultimately, these three principles intersect to form a
                 predictive mathematical surface that transforms scattered
                 incident data into a highly targeted search area.
@@ -133,7 +133,7 @@ export default function ResearchPage() {
         {/* =========================================
             SNAP SECTION 03: GEO PROFILING WIDGET
         ========================================= */}
-        <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-20 pb-16 md:py-24 relative">
+        <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 md:py-24 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -141,15 +141,15 @@ export default function ResearchPage() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-indigo-400 inline-block">
-              02 // Geographic Profiling Showcase
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-200 to-indigo-200 inline-block">
+              2. Geographic profiling in action
             </h2>
 
             <GeographicProfiling />
 
-            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm text-white/60 font-light">
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-indigo-400/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-indigo-400 mb-1 md:mb-2">
+            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm text-white/75 font-light">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-indigo-400/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-indigo-400 mb-1 md:mb-2">
                   The Buffer Zone (B)
                 </h4>
                 <p className="leading-relaxed text-[12px]">
@@ -161,22 +161,22 @@ export default function ResearchPage() {
                 </p>
               </div>
 
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-orange-400/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-orange-400 mb-1 md:mb-2">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-orange-400/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-orange-400 mb-1 md:mb-2">
                   Distance Decay (f & g)
                 </h4>
                 <p className="leading-relaxed text-[12px]">
                   These parameters dictate the steepness of the probability
                   drop-off. Parameter{" "}
-                  <span className="font-mono text-orange-300">f</span> controls
+                  <span className="italic text-orange-300">f</span> controls
                   how quickly probability fades outside the buffer, while{" "}
-                  <span className="font-mono text-red-400">g</span> controls the
+                  <span className="italic text-red-400">g</span> controls the
                   sharp decline inside the buffer zone.
                 </p>
               </div>
 
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-yellow-300/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-yellow-300 mb-1 md:mb-2">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-yellow-300/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-yellow-300 mb-1 md:mb-2">
                   Spatial Certainty
                 </h4>
                 <p className="leading-relaxed text-[12px]">
@@ -203,17 +203,17 @@ export default function ResearchPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-3xl"
+            className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 inline-block">
-              03 // Bridging the ecological gap
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-200 to-purple-200 inline-block">
+              3. Bridging the ecological gap
             </h2>
 
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
                 Turning crime fighting methods into conservation tools
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-4">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
                 The same principles which make GP such a powerful tool for
                 spatial analysis in criminology can also be applied to ecology.
                 Most obviously, in the case of central place foragers (CPF).
@@ -222,13 +222,13 @@ export default function ResearchPage() {
                 points are the locations of roosts or nest sites, but they can
                 also be linked to breeding sites and food caches.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-6">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-6">
                 The spatial ecology of CPF species is altered due to the
                 constraint of being tethered to a specific anchor point, and as
                 such their foraging patterns can be considered comparatively
                 with Rossmo&apos;s original concepts.
               </p>
-              <ul className="text-sm md:text-base text-white/60 leading-relaxed mb-4 space-y-4">
+              <ul className="text-sm md:text-base text-white/75 leading-relaxed mb-4 space-y-4">
                 <li>
                   <em className="text-yellow-300">
                     Principle of Least Effort{" "}
@@ -271,23 +271,23 @@ export default function ResearchPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-3xl"
+            className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 inline-block">
-              04 // Agent_Based_Modeling
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-200 to-purple-200 inline-block">
+              4. Agent-based modelling
             </h2>
 
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
-                HOW CAN WE TEST THE BREAKING POINT OF GP MODELS?
+                How can we test the breaking point of GP models?
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-4">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
                 While GP models are powerful, and have been used successfully in
                 ecological applications, current methods have their limitations,
                 they are strictly spatial tools which do not see the ecological
                 big picture.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-4">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
                 Animals do not move arbitrarily through their landscape, rather
                 there are a multitude of factors which impact their behaviour.
                 These can vary from avoidance of anthropogenic factors, to being
@@ -297,7 +297,7 @@ export default function ResearchPage() {
                 considering the spatial distribution of resources in their
                 priors.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed">
                 In order to test the robustness of these models, we must first
                 have sightings data across multiple species, landscapes and
                 sampling methods. This will allow us to evaluate how well the
@@ -315,7 +315,7 @@ export default function ResearchPage() {
         {/* =========================================
             SNAP SECTION 06: MOVEMENT WIDGET
         ========================================= */}
-        <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-20 pb-16 md:py-24 relative">
+        <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 md:py-24 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -323,15 +323,15 @@ export default function ResearchPage() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 inline-block">
-              05 // SIMULATING MOVEMENT
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-200 to-purple-200 inline-block">
+              5. Simulating animal movement
             </h2>
 
             <MovementComparison />
 
-            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm text-white/60 font-light">
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-indigo-400/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-indigo-400 mb-1 md:mb-2">
+            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm text-white/75 font-light">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-indigo-400/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-indigo-400 mb-1 md:mb-2">
                   The Brownian Baseline
                 </h4>
                 <p className="leading-relaxed text-[12px]">
@@ -343,8 +343,8 @@ export default function ResearchPage() {
                 </p>
               </div>
 
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-orange-400/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-orange-400 mb-1 md:mb-2">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-orange-400/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-orange-400 mb-1 md:mb-2">
                   Correlated Trajectories (CRW)
                 </h4>
                 <p className="leading-relaxed text-[12px]">
@@ -356,8 +356,8 @@ export default function ResearchPage() {
                 </p>
               </div>
 
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-yellow-300/30 transition-colors">
-                <h4 className="text-[10px] font-mono tracking-widest uppercase text-yellow-300 mb-1 md:mb-2">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-yellow-300/30 transition-colors">
+                <h4 className="text-xs tracking-wide text-yellow-300 mb-1 md:mb-2">
                   Ecological Accuracy
                 </h4>
                 <p className="leading-relaxed text-[12px]">
@@ -385,27 +385,27 @@ export default function ResearchPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-3xl"
+            className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 inline-block">
-              06 // expanding the movement model
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-200 to-purple-200 inline-block">
+              6. Expanding the movement model
             </h2>
 
-            <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+            <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
                 A movement mechanism alone is not sufficient to generate
                 realistic tracks for animals, we must consider what ecological
                 factors influence movement.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-4">
-                Utilising the Levy flight model to simulate realistic movement
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
+                Utilising the Lévy flight model to simulate realistic movement
                 paths provides us with a great foundation off which to define
                 movement models via a step selection function. By altering the
                 persistence degree of the agent based on its current state we
                 can change how it moves when hunting vs returning to its anchor
                 point vs exploring new areas.
               </p>
-              <p className="text-sm md:text-base text-white/60 leading-relaxed mb-6">
+              <p className="text-sm md:text-base text-white/75 leading-relaxed mb-6">
                 The step selection function implementation also allows us to
                 determine when and how the agent should change its movement
                 strategy, this leads into a dynamic movement model wherein the

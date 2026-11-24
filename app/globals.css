@@ -1,38 +1,67 @@
 @import "tailwindcss";
 
-:root {
-    --background: #ffffff;
-    --foreground: #171717;
-}
-
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
-}
+    --font-sans: var(--font-inter);
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
+    --animate-spin-slow: spin-slow 8s linear infinite;
+
+    @keyframes spin-slow {
+        to {
+            transform: rotate(360deg);
+        }
     }
 }
 
 body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: Arial, Helvetica, sans-serif;
+    background: #050214;
+    color: #ecf0f1;
 }
 
+/* Custom cursor on devices with a precise pointer */
 @media (pointer: fine) {
     * {
         cursor: none !important;
+    }
+
+    /* Areas that need the native cursor (e.g. the click-to-place GP map) */
+    [data-native-cursor],
+    [data-native-cursor] * {
+        cursor: crosshair !important;
     }
 }
 
 @media (max-width: 768px), (pointer: coarse) {
     * {
         cursor: auto !important;
+    }
+}
+
+/* Slow cloud drift for the home-page sunset */
+@keyframes cloud-drift {
+    from {
+        transform: translateX(-8vw);
+    }
+    to {
+        transform: translateX(14vw);
+    }
+}
+
+.cloud-drift {
+    animation: cloud-drift 80s ease-in-out infinite alternate;
+}
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+    .cloud-drift {
+        animation: none;
+    }
+
+    html,
+    main {
+        scroll-behavior: auto !important;
+    }
+
+    main {
+        scroll-snap-type: none !important;
     }
 }

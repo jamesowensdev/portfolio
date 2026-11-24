@@ -34,7 +34,7 @@ export default function AboutPage() {
             SNAP SECTION 01: HEADER & PERSONAL BIO
         ========================================= */}
         <section className="min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 md:py-24 relative">
-          <header className="mb-12 md:mb-20">
+          <header className="mb-6 md:mb-8">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -42,8 +42,8 @@ export default function AboutPage() {
               className="flex items-center gap-4 mb-4"
             >
               <div className="h-px w-8 md:w-12 bg-indigo-500" />
-              <span className="text-[10px] md:text-xs font-mono uppercase tracking-[0.3em] md:tracking-[0.4em] text-indigo-400">
-                User_Profile // Index_01
+              <span className="text-xs md:text-xs tracking-wide text-indigo-200">
+                About
               </span>
             </motion.div>
 
@@ -64,17 +64,17 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-indigo-400 inline-block">
-              01 // Personal_background
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-200 to-indigo-200 inline-block">
+              Background
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-start">
               {/* Left Column: Bio Text - NOW WRAPPED IN GLASSMORPHISM */}
-              <div className="md:col-span-7 bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
+              <div className="md:col-span-7 bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
                 <p className="text-lg md:text-xl leading-relaxed text-orange-500 font-light mb-6">
                   PhD Researcher, Ecologist, Dad
                 </p>
-                <p className="text-sm md:text-base text-white/60 leading-relaxed">
+                <p className="text-sm md:text-base text-white/75 leading-relaxed">
                   I am a PhD researcher in ecology, with a passion for nature
                   and technology, and how the two can intersect to improve
                   conservation efforts.
@@ -93,14 +93,8 @@ export default function AboutPage() {
                 <div className="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-indigo-500/50 group-hover:border-indigo-400 transition-colors duration-500 z-20 pointer-events-none" />
                 <div className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-indigo-500/50 group-hover:border-indigo-400 transition-colors duration-500 z-20 pointer-events-none" />
 
-                {/* Targeting Crosshairs */}
-                <div className="absolute top-1/2 -left-4 w-2 h-[1px] bg-white/20 z-20 pointer-events-none" />
-                <div className="absolute top-1/2 -right-4 w-2 h-[1px] bg-white/20 z-20 pointer-events-none" />
-                <div className="absolute -top-4 left-1/2 w-[1px] h-2 bg-white/20 z-20 pointer-events-none" />
-                <div className="absolute -bottom-4 left-1/2 w-[1px] h-2 bg-white/20 z-20 pointer-events-none" />
-
                 {/* Inner Image Container */}
-                <div className="relative aspect-[4/5] w-full bg-black/10 border border-white/10 overflow-hidden backdrop-blur-sm p-2">
+                <div className="relative aspect-[4/5] w-full bg-black/25 border border-white/10 overflow-hidden backdrop-blur-sm p-2">
                   <div className="relative w-full h-full overflow-hidden bg-[#050214]">
                     <Image
                       src="/profile2.jpg"
@@ -109,9 +103,6 @@ export default function AboutPage() {
                       priority
                       className="object-cover opacity-60 grayscale contrast-125 group-hover:grayscale-0 group-hover:opacity-100 group-hover:contrast-100 transition-all duration-1000 ease-in-out"
                     />
-
-                    {/* Scanline Overlay */}
-                    <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.3)_50%)] bg-[length:100%_4px] pointer-events-none opacity-50 mix-blend-overlay" />
                   </div>
                 </div>
               </div>
@@ -133,12 +124,12 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-8 bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-yellow-400 inline-block">
-              02 // PROFESSIONAL_BACKGROUND
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-orange-300 to-yellow-200 inline-block">
+              Professional background
             </h2>
 
             <div className="max-w-none">
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl mb-10 max-w-3xl prose prose-invert">
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl mb-10 max-w-3xl prose prose-invert">
                 <p className="text-lg md:text-xl leading-relaxed text-white font-light mb-6">
                   I am a{" "}
                   <span className="text-yellow-300 font-medium italic">
@@ -151,7 +142,7 @@ export default function AboutPage() {
                   utilising my software engineering background to bridge the gap
                   between raw data and actionable conservation strategy.
                 </p>
-                <p className="text-sm md:text-base text-white/60 leading-relaxed">
+                <p className="text-sm md:text-base text-white/75 leading-relaxed">
                   I am currently a PhD researcher in Spatial Ecology at
                   Queen&apos;s University Belfast, with a focus on geographic
                   profiling and bayesian modelling. I was previously employed as
@@ -161,21 +152,21 @@ export default function AboutPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 not-prose mb-10 max-w-3xl">
-                <div className="p-5 bg-black/10 border border-white/10 rounded-sm backdrop-blur-md hover:border-orange-500/30 transition-colors shadow-xl">
-                  <h3 className="font-mono text-[10px] text-indigo-400 uppercase tracking-widest mb-3">
+                <div className="p-5 bg-black/25 border border-white/10 rounded-sm backdrop-blur-md hover:border-orange-500/30 transition-colors shadow-xl">
+                  <h3 className="text-xs text-indigo-400 tracking-wide mb-3">
                     Data Science & Geospatial Analysis
                   </h3>
                   <ul className="space-y-3">
-                    <li className="text-xs text-white/60">
+                    <li className="text-xs text-white/75">
                       <span className="text-orange-500">Python:</span> pandas,
                       numpy, geopandas, scikit-learn, xarray, rasterio,
-                      matplotlib, seaborn, steamlit
+                      matplotlib, seaborn, streamlit
                     </li>
                     <li className="text-xs text-white/70">
                       <span className="text-orange-500">R:</span> tidyverse,
                       terra, sf, brms, shiny, R6, vegan, lme4, mgcv
                     </li>
-                    <li className="text-xs text-white/60">
+                    <li className="text-xs text-white/75">
                       <span className="text-orange-500">
                         Geospatial Software:
                       </span>{" "}
@@ -183,20 +174,20 @@ export default function AboutPage() {
                     </li>
                   </ul>
                 </div>
-                <div className="p-5 bg-black/10 border border-white/10 rounded-sm backdrop-blur-md hover:border-yellow-400/30 transition-colors shadow-xl">
-                  <h3 className="font-mono text-[10px] text-orange-500 uppercase tracking-widest mb-3">
+                <div className="p-5 bg-black/25 border border-white/10 rounded-sm backdrop-blur-md hover:border-yellow-400/30 transition-colors shadow-xl">
+                  <h3 className="text-xs text-orange-500 tracking-wide mb-3">
                     Software Engineering
                   </h3>
                   <ul className="space-y-3">
-                    <li className="text-xs text-white/60">
+                    <li className="text-xs text-white/75">
                       <span className="text-yellow-300">Languages:</span>{" "}
                       Python, R, Java, C, C++, TypeScript, Rust
                     </li>
-                    <li className="text-xs text-white/60">
+                    <li className="text-xs text-white/75">
                       <span className="text-yellow-300">Web & Front End:</span>{" "}
                       React, HTML5, CSS3 (SASS, Tailwind)
                     </li>
-                    <li className="text-xs text-white/60">
+                    <li className="text-xs text-white/75">
                       <span className="text-yellow-300">Databases:</span>{" "}
                       PostgreSQL, MySQL, MongoDB, OracleDB
                     </li>
@@ -210,7 +201,7 @@ export default function AboutPage() {
                   href="/research"
                   className="group inline-flex items-center gap-4 px-6 py-4 bg-orange-500/10 border border-orange-500/30 rounded-sm hover:bg-orange-500/20 hover:border-yellow-300/50 hover:shadow-[0_0_20px_rgba(249,115,22,0.15)] transition-all duration-300 cursor-none"
                 >
-                  <span className="text-xs font-mono uppercase tracking-[0.2em] text-orange-500 group-hover:text-yellow-300 transition-colors">
+                  <span className="text-xs tracking-wide text-orange-500 group-hover:text-yellow-300 transition-colors">
                     View Research
                   </span>
                   <svg
@@ -246,31 +237,23 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <h2 className="text-sm md:text-base font-mono uppercase tracking-[0.3em] mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 to-orange-500 inline-block">
-              03 // Career_Telemetry
+            <h2 className="text-xl md:text-2xl font-semibold tracking-tight mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-yellow-200 to-orange-300 inline-block">
+              Career and education
             </h2>
 
             <div>
-              <div className="bg-black/10 backdrop-blur-md border border-white/10 rounded-sm overflow-hidden h-[60vh] md:h-[500px] relative flex flex-col shadow-2xl">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/5 shrink-0">
-                  <div className="w-2 h-2 rounded-full bg-red-500/50" />
-                  <div className="w-2 h-2 rounded-full bg-yellow-500/50" />
-                  <div className="w-2 h-2 rounded-full bg-green-500/50" />
-                  <span className="ml-2 text-[9px] font-mono text-white/40 uppercase tracking-widest">
-                    cv_data_stream.log
-                  </span>
-                </div>
+              <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm overflow-hidden h-[60vh] md:h-[500px] relative flex flex-col shadow-2xl">
 
                 <div className="p-5 md:p-8 overflow-y-auto resume-scroll flex-1">
-                  <div className="text-[10px] font-mono text-indigo-400 tracking-widest ml-2 pl-6">
-                    EMPLOYMENT
+                  <div className="text-xs text-indigo-400 tracking-wide ml-2 pl-6">
+                    Employment
                   </div>
                   <br />
                   <div className="space-y-10 md:space-y-12 border-l border-white/10 ml-2 pl-6 md:pl-8 relative">
                     <div className="relative">
                       <div className="absolute -left-[29px] md:-left-[37px] top-1.5 w-3 h-3 rounded-full bg-[#050214] border-2  border-indigo-400 shadow-[0_0_10px_rgba(253,224,71,0.5)]" />
-                      <div className="text-[10px] font-mono text-yellow-300 tracking-widest mb-1">
-                        OCTOBER 2025 — PRESENT
+                      <div className="text-xs text-yellow-300 tracking-wide mb-1">
+                        October 2025 – present
                       </div>
                       <h3 className="text-lg md:text-xl font-bold tracking-tight text-orange-500 mb-1">
                         PhD Researcher in Spatial Ecology
@@ -278,7 +261,7 @@ export default function AboutPage() {
                       <h4 className="text-sm font-light text-indigo-400 mb-4 italic">
                         Queen&apos;s University Belfast
                       </h4>
-                      <ul className="space-y-2 text-xs md:text-sm text-white/50 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
+                      <ul className="space-y-2 text-xs md:text-sm text-white/65 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
                         <li>
                           Developed agent-based models to simulate realistic
                           movement of central place foragers.
@@ -298,8 +281,8 @@ export default function AboutPage() {
 
                     <div className="relative">
                       <div className="absolute -left-[29px] md:-left-[37px] top-1.5 w-3 h-3 rounded-full bg-[#050214] border-2  border-indigo-400 shadow-[0_0_10px_rgba(253,224,71,0.5)]" />
-                      <div className="text-[10px] font-mono text-yellow-300 tracking-widest mb-1">
-                        SEPTEMBER 2023 — OCTOBER 2025
+                      <div className="text-xs text-yellow-300 tracking-wide mb-1">
+                        September 2023 – October 2025
                       </div>
                       <h3 className="text-lg md:text-xl font-bold tracking-tight text-orange-500 mb-1">
                         Software Engineer
@@ -307,7 +290,7 @@ export default function AboutPage() {
                       <h4 className="text-sm font-light text-indigo-400 mb-4 italic">
                         BT Group
                       </h4>
-                      <ul className="space-y-2 text-xs md:text-sm text-white/50 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
+                      <ul className="space-y-2 text-xs md:text-sm text-white/65 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
                         <li>
                           Software Engineer within billing for BT Digital,
                           focussing on wholesale billing activity.
@@ -340,8 +323,8 @@ export default function AboutPage() {
 
                     <div className="relative">
                       <div className="absolute -left-[29px] md:-left-[37px] top-1.5 w-3 h-3 rounded-full bg-[#050214] border-2 border-indigo-400 shadow-[0_0_10px_rgba(253,224,71,0.5)]" />
-                      <div className="text-[10px] font-mono text-yellow-300 tracking-widest mb-1">
-                        SEPTEMBER 2021 — SEPTEMBER 2023
+                      <div className="text-xs text-yellow-300 tracking-wide mb-1">
+                        September 2021 – September 2023
                       </div>
                       <h3 className="text-lg md:text-xl font-bold tracking-tight text-orange-500 mb-1">
                         Technology Recruitment Consultant
@@ -349,7 +332,7 @@ export default function AboutPage() {
                       <h4 className="text-sm font-light text-indigo-400 mb-4 italic">
                         Anson McCade
                       </h4>
-                      <ul className="space-y-2 text-xs md:text-sm text-white/50 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
+                      <ul className="space-y-2 text-xs md:text-sm text-white/65 leading-relaxed list-disc list-outside ml-4 marker:text-white/20">
                         <li>
                           Technical recruitment consultant responsible for all
                           aspects of the hiring process
@@ -376,13 +359,13 @@ export default function AboutPage() {
                       </ul>
                     </div>
 
-                    <div className="text-[10px] font-mono text-indigo-400 tracking-widest mb-1">
-                      EDUCATION
+                    <div className="text-xs text-indigo-400 tracking-wide mb-1">
+                      Education
                     </div>
                     <div className="relative pt-2 md:pt-3">
                       <div className="absolute -left-[29px] md:-left-[37px] top-4 w-3 h-3 rounded-full bg-[#050214] border-2 border-indigo-400 shadow-[0_0_10px_rgba(253,224,71,0.5)]" />
-                      <div className="text-[10px] font-mono text-yellow-300 tracking-widest mb-1">
-                        SEPTEMBER 2022 — JUNE 2024
+                      <div className="text-xs text-yellow-300 tracking-wide mb-1">
+                        September 2022 – June 2024
                       </div>
                       <h3 className="text-base md:text-lg font-bold tracking-tight text-orange-500 mb-1">
                         Postgraduate Diploma in Software Development
@@ -393,8 +376,8 @@ export default function AboutPage() {
                     </div>
                     <div className="relative pt-2 md:pt-3">
                       <div className="absolute -left-[29px] md:-left-[37px] top-4 w-3 h-3 rounded-full bg-[#050214] border-2 border-indigo-400 shadow-[0_0_10px_rgba(253,224,71,0.5)]" />
-                      <div className="text-[10px] font-mono text-yellow-300 tracking-widest mb-1">
-                        SEPTEMBER 2022 — JUNE 2024
+                      <div className="text-xs text-yellow-300 tracking-wide mb-1">
+                        September 2016 – June 2021
                       </div>
                       <h3 className="text-base md:text-lg font-bold tracking-tight text-orange-500 mb-1">
                         MSc (Hons) Zoology with Animal Behaviour
@@ -402,7 +385,7 @@ export default function AboutPage() {
                       <h4 className="text-sm font-light text-indigo-400">
                         First Class Honours
                       </h4>
-                      <h5 className="text-sm font-light text-white/60 mt-2">
+                      <h5 className="text-sm font-light text-white/75 mt-2">
                         <em className="text-white">Thesis subjects :</em>
                         <br />
                         Social and Demographic Drivers of Male Elephant
@@ -419,7 +402,7 @@ export default function AboutPage() {
                 <a
                   href="/JamesOwensCV.pdf"
                   download="JamesOwensCV.pdf"
-                  className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/40 hover:text-white transition-colors group cursor-none"
+                  className="flex items-center gap-2 text-xs tracking-wide text-white/40 hover:text-white transition-colors group cursor-none"
                 >
                   <svg
                     className="w-4 h-4 group-hover:translate-y-0.5 transition-transform"
@@ -434,7 +417,7 @@ export default function AboutPage() {
                       d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                     />
                   </svg>
-                  Download_Full_CV.pdf
+                  Download full CV (PDF)
                 </a>
               </div>
             </div>
