@@ -2,8 +2,9 @@
  * Static explainer figures for the Research page:
  *  - PrinciplesFigure: the three geographic-profiling principles, crime vs ecology
  *  - ResearchPipeline: simulate tracks -> sample sightings -> GP model -> compare
- *  - UtilityFigure: how the movement terms combine into a heading probability
- *  - ArsFigure / EnergyFigure: area-restricted search and the energy check
+ *  - StepChoiceFigure: 32 candidate moves -> scores -> probabilities -> one draw
+ *  - StateChanceFigure: the random chances behind state changes and the range edge
+ *  - HeadingOutFigure: turn memory, the outward push and the optional trip goal
  *
  * These are schematic illustrations (computed once at module load from fixed
  * seeds and drawn as plain SVG), not model output. Coordinates are rounded so
@@ -11,6 +12,7 @@
  */
 
 import {
+  FIELDS,
   FieldHeat,
   Nest,
   mulberry32,
@@ -21,7 +23,6 @@ type XY = readonly [number, number];
 const INDIGO = "#818cf8";
 const ORANGE = "#fb923c";
 const RED = "#f87171";
-const GREEN = "#4ade80";
 const YELLOW = "#fde047";
 const PINK = "#f472b6";
 
@@ -273,8 +274,8 @@ export function PrinciplesFigure() {
             </p>
             <p>
               <Chip kind="ecology" />
-              Few foraging fixes beside the nest, to avoid alerting predators,
-              especially with young.
+              Animals rarely forage right beside the nest, to avoid alerting
+              predators, especially with young.
             </p>
           </div>
         }
@@ -323,8 +324,9 @@ export function PrinciplesFigure() {
             </p>
             <p>
               <Chip kind="ecology" />
-              Fewer foraging fixes with distance, since a far patch has to be
-              richer to justify the trip (marginal value theorem).
+              Animals forage less the further they are from the nest, since a
+              far patch has to be richer to justify the trip (marginal value
+              theorem).
             </p>
           </div>
         }
@@ -575,207 +577,485 @@ export function ResearchPipeline() {
 }
 
 // ---------------------------------------------------------------------------
-// Section 8: how the terms combine into a heading probability
+// Section 8: choosing a step (32 candidates, summed score, softmax draw)
 // ---------------------------------------------------------------------------
 
-const K = 16;
 const deg = (d: number) => (d * Math.PI) / 180;
-const ANGLES = Array.from({ length: K }, (_, k) => (k / K) * 2 * Math.PI);
-const PHI = deg(-70); // current heading
-const PSI = deg(-15); // bearing to the goal
-const HAB = deg(-35); // best habitat ahead
 
-const angDiff = (a: number, b: number) => {
-  let d = a - b;
-  while (d > Math.PI) d -= 2 * Math.PI;
-  while (d < -Math.PI) d += 2 * Math.PI;
-  return d;
-};
+/** Roughly standard-normal draw from four uniforms. */
+const gaussian = (rand: () => number) =>
+  (rand() + rand() + rand() + rand() - 2) * 1.732;
 
-const PERSIST = ANGLES.map((a) => 2.2 * Math.cos(a - PHI));
-const GOAL = ANGLES.map((a) => 1.4 * Math.cos(a - PSI));
-const HABITAT = ANGLES.map((a) => {
-  const d = angDiff(a, HAB);
-  return 2.6 * (0.1 + 0.9 * Math.exp(-(d * d) / (2 * 0.45 * 0.45)));
-});
-const UTIL = ANGLES.map((_, k) => PERSIST[k] + GOAL[k] + HABITAT[k]);
-const PROB = (() => {
-  const m = Math.max(...UTIL);
-  const e = UTIL.map((u) => Math.exp(u - m));
-  const z = e.reduce((s, x) => s + x, 0);
-  return e.map((x) => x / z);
-})();
-const DRAWN = (() => {
-  let t = mulberry32(4)();
-  for (let k = 0; k < K; k++) {
-    t -= PROB[k];
-    if (t <= 0) return k;
-  }
-  return K - 1;
-})();
+const K = 32;
 
-const polar = (a: number, r: number): XY => [
-  r2(50 + Math.cos(a) * r),
-  r2(50 + Math.sin(a) * r),
-];
-
-function Rose({
-  values,
-  colour,
-  arrow,
-}: {
-  values: number[];
-  colour: string;
-  arrow?: number;
-}) {
-  const lo = Math.min(...values);
-  const hi = Math.max(...values);
-  const pts = ANGLES.map((a, k) =>
-    polar(a, 10 + (28 * (values[k] - lo)) / (hi - lo || 1)),
+const CAND = (() => {
+  const rand = mulberry32(12);
+  const origin: XY = [50, 88];
+  const heading = deg(-80); // current heading
+  const away = deg(-55); // direction directly away from the nest
+  const list = Array.from({ length: K }, () => {
+    const len = 26 + 40 * ((rand() + rand()) / 2);
+    const h = heading + gaussian(rand) * 0.5;
+    return { len, h };
+  });
+  const ends = list.map(
+    ({ len, h }) =>
+      [
+        r1(origin[0] + Math.cos(h) * len),
+        r1(origin[1] + Math.sin(h) * len),
+      ] as XY,
   );
+  const outward = list.map(({ h }) => 3 * Math.cos(h - away));
+  const habitat = ends.map(
+    ([x, y]) =>
+      2.2 * Math.exp(-((x - 76) ** 2 + (y - 30) ** 2) / (2 * 16 * 16)),
+  );
+  const score = outward.map((o, k) => r2(o + habitat[k]));
+  const top = Math.max(...score);
+  const e = score.map((s) => Math.exp(s - top));
+  const z = e.reduce((a, b) => a + b, 0);
+  const prob = e.map((x) => r2(x / z));
+  let t = rand();
+  let chosen = K - 1;
+  for (let k = 0; k < K; k++) {
+    t -= e[k] / z;
+    if (t <= 0) {
+      chosen = k;
+      break;
+    }
+  }
+  return { origin, ends, score, prob, chosen };
+})();
+
+function scoreColour(n: number): string {
+  const a = [99, 102, 241];
+  const b = [251, 146, 60];
+  const c = a.map((x, i) => Math.round(x + (b[i] - x) * n));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
+
+function CandidateArrows({
+  mode,
+}: {
+  mode: "draw" | "score" | "prob" | "pick";
+}) {
+  const { origin, ends, score, prob, chosen } = CAND;
+  const lo = Math.min(...score);
+  const hi = Math.max(...score);
+  const pMax = Math.max(...prob);
+  const order = ends.map((_, k) => k);
+  // draw the chosen move last so it sits on top
+  if (mode === "pick")
+    order.sort((a, b) => Number(a === chosen) - Number(b === chosen));
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className={SQUARE}
-      role="img"
-      aria-label="Polar plot of one movement term across the 16 candidate headings."
-    >
-      <circle
-        cx={50}
-        cy={50}
-        r={38}
-        fill="none"
-        stroke="rgba(255,255,255,0.12)"
-      />
-      {ANGLES.map((a, k) => {
-        const [x, y] = polar(a, 44);
+    <>
+      {order.map((k) => {
+        const [x, y] = ends[k];
+        let colour = "rgba(165,180,252,0.7)";
+        let w = 0.9;
+        let r = 1.6;
+        if (mode === "score") {
+          colour = scoreColour((score[k] - lo) / (hi - lo || 1));
+          w = 1.5;
+        } else if (mode === "prob") {
+          colour = INDIGO;
+          w = 0.5 + 5 * (prob[k] / pMax);
+        } else if (mode === "pick") {
+          const on = k === chosen;
+          colour = on ? YELLOW : "rgba(165,180,252,0.22)";
+          w = on ? 2.6 : 0.8;
+          r = on ? 3.2 : 1.4;
+        }
         return (
-          <line
-            key={k}
-            x1={50}
-            y1={50}
-            x2={x}
-            y2={y}
-            stroke="rgba(255,255,255,0.07)"
-          />
+          <g key={k}>
+            <line
+              x1={origin[0]}
+              y1={origin[1]}
+              x2={x}
+              y2={y}
+              stroke={colour}
+              strokeWidth={w}
+              strokeLinecap="round"
+            />
+            <circle cx={x} cy={y} r={r} fill={colour} />
+          </g>
         );
       })}
+      <circle cx={origin[0]} cy={origin[1]} r={3} fill="#fff" />
+    </>
+  );
+}
+
+export function StepChoiceFigure() {
+  const panels: {
+    title: string;
+    tone: string;
+    mode: "draw" | "score" | "prob" | "pick";
+    caption: string;
+    alt: string;
+  }[] = [
+    {
+      title: "1. Draw 32 candidates",
+      tone: "text-indigo-300",
+      mode: "draw",
+      caption:
+        "Random moves from the movement kernel: a step length and a turn close to the current curve.",
+      alt: "Thirty-two candidate moves fanning out from the animal, mostly ahead of it.",
+    },
+    {
+      title: "2. Score each",
+      tone: "text-orange-300",
+      mode: "score",
+      caption:
+        "Each candidate’s score is the sum of the terms above. Colour shows the score.",
+      alt: "The same candidates coloured from low to high score.",
+    },
+    {
+      title: "3. Probabilities",
+      tone: "text-green-300",
+      mode: "prob",
+      caption: "Softmax: exp(score), normalised. Thicker means more likely.",
+      alt: "The same candidates drawn thicker where they are more likely to be chosen.",
+    },
+    {
+      title: "4. Draw one",
+      tone: "text-yellow-300",
+      mode: "pick",
+      caption:
+        "One is drawn at random (yellow), not always the highest scoring.",
+      alt: "One candidate highlighted as the chosen move.",
+    },
+  ];
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+      {panels.map((p) => (
+        <Fig key={p.title} title={p.title} tone={p.tone} caption={p.caption}>
+          <svg
+            viewBox="0 0 100 100"
+            className={SQUARE}
+            role="img"
+            aria-label={p.alt}
+          >
+            <CandidateArrows mode={p.mode} />
+          </svg>
+        </Fig>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Section 9: random state changes and the edge of the range
+// ---------------------------------------------------------------------------
+
+const CX0 = 40;
+const CX1 = 288;
+const CY0 = 24;
+const CY1 = 146;
+
+function Chart({
+  alt,
+  xLabel,
+  yLabel,
+  children,
+}: {
+  alt: string;
+  xLabel: string;
+  yLabel: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <svg viewBox="0 0 300 190" className={FRAME} role="img" aria-label={alt}>
       <path
-        d={`${pathOf(pts)}Z`}
-        fill={colour}
-        fillOpacity={0.25}
-        stroke={colour}
-        strokeWidth={1.6}
-        strokeLinejoin="round"
+        d={`M${CX0} ${CY0 - 10}V${CY1}H${CX1 + 4}`}
+        fill="none"
+        stroke="rgba(255,255,255,0.35)"
       />
-      {arrow !== undefined && (
-        <>
-          <line
-            x1={50}
-            y1={50}
-            x2={polar(arrow, 46)[0]}
-            y2={polar(arrow, 46)[1]}
-            stroke="#fff"
-            strokeWidth={1}
-            strokeDasharray="2.5 2"
-          />
-          <circle
-            cx={polar(arrow, 46)[0]}
-            cy={polar(arrow, 46)[1]}
-            r={2.2}
-            fill="#fff"
-          />
-        </>
-      )}
-      <circle cx={50} cy={50} r={2.2} fill="#fff" />
+      {children}
+      <text
+        x={(CX0 + CX1) / 2}
+        y={CY1 + 17}
+        fontSize={11}
+        fill="rgba(255,255,255,0.7)"
+        textAnchor="middle"
+      >
+        {xLabel}
+      </text>
+      <text
+        transform={`translate(12 ${(CY0 + CY1) / 2}) rotate(-90)`}
+        fontSize={11}
+        fill="rgba(255,255,255,0.7)"
+        textAnchor="middle"
+      >
+        {yLabel}
+      </text>
     </svg>
   );
 }
 
-export function UtilityFigure() {
-  const pMax = Math.max(...PROB);
+const cx = (t: number) => CX0 + t * (CX1 - CX0);
+const cy = (v: number) => CY1 - v * (CY1 - CY0);
+
+function curve(fn: (t: number) => number, from = 0, to = 1): string {
+  return Array.from({ length: 61 }, (_, i) => {
+    const t = from + ((to - from) * i) / 60;
+    return `${i ? "L" : "M"}${r1(cx(t))} ${r1(cy(fn(t)))}`;
+  }).join("");
+}
+
+function Legend({
+  items,
+}: {
+  items: { colour: string; label: string; x: number }[];
+}) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-      <Fig
-        title="Persistence"
-        tone="text-indigo-300"
-        caption="Keep the current heading φ. Stronger in transit than in a patch."
-      >
-        <Rose values={PERSIST} colour="#a5b4fc" arrow={PHI} />
-      </Fig>
-      <Fig
-        title="+ Goal pull"
-        tone="text-orange-300"
-        caption="A constant pull towards the bearing ψ to the goal."
-      >
-        <Rose values={GOAL} colour={ORANGE} arrow={PSI} />
-      </Fig>
-      <Fig
-        title="+ Habitat ahead"
-        tone="text-green-300"
-        caption="Prefer headings whose next cell is better habitat."
-      >
-        <Rose values={HABITAT} colour={GREEN} />
-      </Fig>
-      <Fig
-        title="= Chance of each heading"
-        tone="text-yellow-300"
-        caption="Softmax of the total. One heading is drawn (yellow), not always the likeliest."
-      >
-        <svg
-          viewBox="0 0 100 100"
-          className={SQUARE}
-          role="img"
-          aria-label="Probability of each of the 16 candidate headings, with one drawn heading highlighted."
-        >
-          <circle
-            cx={50}
-            cy={50}
-            r={13}
-            fill="none"
-            stroke="rgba(255,255,255,0.12)"
+    <g fontSize={10} fill="rgba(255,255,255,0.75)">
+      {items.map((it) => (
+        <g key={it.label}>
+          <line
+            x1={it.x}
+            x2={it.x + 14}
+            y1={181}
+            y2={181}
+            stroke={it.colour}
+            strokeWidth={2.5}
           />
-          {ANGLES.map((a, k) => {
-            const [x0, y0] = polar(a, 14);
-            const [x1, y1] = polar(a, 14 + (32 * PROB[k]) / pMax);
-            return (
+          <text x={it.x + 19} y={184}>
+            {it.label}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const ENTRY = 0.62;
+const EXIT = 0.36;
+const logistic = (x: number) => 1 / (1 + Math.exp(-x));
+
+export function StateChanceFigure() {
+  const edgeStart = 0.8;
+  const dMax = 1.25;
+  const dx = (d: number) => cx(d / dMax);
+  const dCurve = (fn: (d: number) => number) =>
+    Array.from({ length: 61 }, (_, i) => {
+      const d = (dMax * i) / 60;
+      return `${i ? "L" : "M"}${r1(dx(d))} ${r1(cy(fn(d)))}`;
+    }).join("");
+  const push = (d: number) =>
+    d <= edgeStart ? 1 : d >= 1 ? 0 : 1 - (d - edgeStart) / (1 - edgeStart);
+  const giveUp = (d: number) =>
+    d <= edgeStart ? 0 : d >= 1 ? 1 : (d - edgeStart) / (1 - edgeStart);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
+      <Fig
+        title="Starting and stopping foraging"
+        tone="text-orange-300"
+        caption="Starting is likelier as habitat improves. Resuming the search is likelier as it falls, at a lower score, so the animal doesn’t flicker between states."
+      >
+        <Chart
+          alt="Chance of starting to forage rises with habitat score around an entry score; chance of resuming the search rises as score falls below a lower exit score."
+          xLabel="Habitat score where the animal is"
+          yLabel="Chance on a step"
+        >
+          {[
+            { x: ENTRY, label: "entry" },
+            { x: EXIT, label: "exit" },
+          ].map((m) => (
+            <g key={m.label}>
               <line
-                key={k}
-                x1={x0}
-                y1={y0}
-                x2={x1}
-                y2={y1}
-                stroke={k === DRAWN ? YELLOW : INDIGO}
-                strokeWidth={5}
-                strokeLinecap="round"
+                x1={cx(m.x)}
+                x2={cx(m.x)}
+                y1={CY0 - 10}
+                y2={CY1}
+                stroke="rgba(255,255,255,0.3)"
+                strokeDasharray="4 3"
               />
-            );
-          })}
-          <circle cx={50} cy={50} r={2.2} fill="#fff" />
-        </svg>
+              <text
+                x={cx(m.x)}
+                y={CY0 - 13}
+                fontSize={10}
+                fill="rgba(255,255,255,0.65)"
+                textAnchor="middle"
+              >
+                {m.label}
+              </text>
+            </g>
+          ))}
+          <path
+            d={curve((s) => logistic((s - ENTRY) / 0.07))}
+            fill="none"
+            stroke={ORANGE}
+            strokeWidth={2.5}
+          />
+          <path
+            d={curve((s) => logistic((EXIT - s) / 0.07))}
+            fill="none"
+            stroke={INDIGO}
+            strokeWidth={2.5}
+          />
+          <Legend
+            items={[
+              { colour: ORANGE, label: "start foraging", x: 44 },
+              { colour: INDIGO, label: "resume search", x: 160 },
+            ]}
+          />
+        </Chart>
+      </Fig>
+
+      <Fig
+        title="Heading home while foraging"
+        tone="text-pink-300"
+        caption="A small constant chance each step, lower in richer habitat. Stays are random in length, and better patches hold the animal longer."
+      >
+        <Chart
+          alt="Chance of heading home on a step falls as the habitat score rises."
+          xLabel="Habitat score where the animal is"
+          yLabel="Chance of heading home"
+        >
+          <path
+            d={curve((s) => Math.exp(-2.4 * s))}
+            fill="none"
+            stroke={PINK}
+            strokeWidth={2.5}
+          />
+          <line
+            x1={cx(ENTRY)}
+            x2={cx(ENTRY)}
+            y1={CY0 - 10}
+            y2={CY1}
+            stroke="rgba(255,255,255,0.3)"
+            strokeDasharray="4 3"
+          />
+          <text
+            x={cx(ENTRY)}
+            y={CY0 - 13}
+            fontSize={10}
+            fill="rgba(255,255,255,0.65)"
+            textAnchor="middle"
+          >
+            entry
+          </text>
+          <text
+            x={CX1}
+            y={cy(0.82)}
+            fontSize={10}
+            fill="rgba(255,255,255,0.75)"
+            textAnchor="end"
+          >
+            richer habitat
+          </text>
+          <text
+            x={CX1}
+            y={cy(0.82) + 12}
+            fontSize={10}
+            fill="rgba(255,255,255,0.75)"
+            textAnchor="end"
+          >
+            holds it longer
+          </text>
+        </Chart>
+      </Fig>
+
+      <Fig
+        title="The edge of the range"
+        tone="text-indigo-300"
+        caption="The limit isn’t a wall. Near the edge the outward push fades and the chance of giving up rises, so the animal turns back. A penalty beyond the radius is the backstop."
+      >
+        <Chart
+          alt="Towards the edge of the range the outward push fades to nothing while the chance of heading home rises; beyond the radius a range penalty applies."
+          xLabel="Distance from the nest (share of range radius)"
+          yLabel="Relative strength"
+        >
+          <rect
+            x={dx(1)}
+            y={CY0 - 10}
+            width={CX1 - dx(1)}
+            height={CY1 - CY0 + 10}
+            fill={RED}
+            fillOpacity={0.12}
+          />
+          <text
+            x={(dx(1) + CX1) / 2}
+            y={cy(0.5)}
+            fontSize={10}
+            fill={RED}
+            textAnchor="middle"
+          >
+            range
+          </text>
+          <text
+            x={(dx(1) + CX1) / 2}
+            y={cy(0.5) + 12}
+            fontSize={10}
+            fill={RED}
+            textAnchor="middle"
+          >
+            penalty
+          </text>
+          <line
+            x1={dx(1)}
+            x2={dx(1)}
+            y1={CY0 - 10}
+            y2={CY1}
+            stroke="rgba(255,255,255,0.3)"
+            strokeDasharray="4 3"
+          />
+
+          <path
+            d={dCurve(push)}
+            fill="none"
+            stroke={ORANGE}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          <path
+            d={dCurve(giveUp)}
+            fill="none"
+            stroke={INDIGO}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          <Legend
+            items={[
+              { colour: ORANGE, label: "outward push", x: 44 },
+              { colour: INDIGO, label: "chance of giving up", x: 140 },
+            ]}
+          />
+        </Chart>
       </Fig>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Section 9: area-restricted search and the energy check
+// Section 10: how an outbound animal heads out
 // ---------------------------------------------------------------------------
 
-function wander(
+function track(
   seed: number,
   steps: number,
   len: number,
-  turn: number,
+  persistence: number,
+  noise: number,
+  start: XY,
   heading: number,
+  nest?: XY,
+  steer = 0,
 ): XY[] {
   const rand = mulberry32(seed);
-  let x = 0;
-  let y = 0;
+  let [x, y] = start;
   let h = heading;
-  const pts: XY[] = [[0, 0]];
+  let turn = 0;
+  const pts: XY[] = [[r1(x), r1(y)]];
   for (let i = 0; i < steps; i++) {
-    h += (rand() - 0.5) * 2 * turn;
+    turn = persistence * turn + gaussian(rand) * noise;
+    if (nest) {
+      const away = Math.atan2(y - nest[1], x - nest[0]);
+      turn += steer * Math.sin(away - h);
+    }
+    h += turn;
     x += Math.cos(h) * len;
     y += Math.sin(h) * len;
     pts.push([r1(x), r1(y)]);
@@ -783,237 +1063,145 @@ function wander(
   return pts;
 }
 
-const DIRECT = wander(2, 13, 5.2, 0.16, 0.25);
-const TANGLED = wander(9, 44, 2, 1.3, -0.4);
+const JITTERY = track(5, 60, 1.7, 0, 0.6, [12, 30], deg(10));
+const SMOOTH = track(6, 60, 1.7, 0.96, 0.05, [12, 78], deg(-10));
 
-export function ArsFigure() {
-  const x0 = 46;
-  const x1 = 284;
-  const y0 = 18;
-  const y1 = 142;
-  const px = (s: number) => x0 + s * (x1 - x0);
-  const py = (t: number) => y1 - t * (y1 - y0);
-  const tau = (s: number) => 1 / (1 + Math.exp(12 * (s - 0.5)));
-  let curve = "";
-  for (let i = 0; i <= 60; i++) {
-    const s = i / 60;
-    curve += `${i ? "L" : "M"}${r1(px(s))} ${r1(py(tau(s)))}`;
+const NEST_C: XY = [50, 50];
+const OUTWARD_TRACKS: XY[][] = Array.from({ length: 8 }, (_, i) =>
+  track(30 + i, 62, 0.72, 0.9, 0.07, NEST_C, deg(i * 45 + 14), NEST_C, 0.12),
+);
+
+const GOAL_RADIUS = 0.36;
+const TRIP_GOALS: XY[] = (() => {
+  const rand = mulberry32(17);
+  const n = 70;
+  const cells: { u: number; v: number; w: number }[] = [];
+  let total = 0;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const u = (c + 0.5) / n;
+      const v = (r + 0.5) / n;
+      if (Math.hypot(u - 0.5, v - 0.5) > GOAL_RADIUS) continue;
+      const w = Math.exp(4 * FIELDS.L4(u, v));
+      total += w;
+      cells.push({ u, v, w });
+    }
   }
-  return (
-    <svg
-      viewBox="0 0 300 190"
-      className={FRAME}
-      role="img"
-      aria-label="Step-length factor falls from 1 to 0 as recent habitat quality rises past a threshold: long direct steps in poor ground, short tortuous steps in good habitat."
-    >
-      <path
-        d={`M${x0} ${y0 - 8}V${y1}H${x1 + 6}`}
-        fill="none"
-        stroke="rgba(255,255,255,0.35)"
-      />
-      <line
-        x1={px(0.5)}
-        x2={px(0.5)}
-        y1={y0 - 8}
-        y2={y1}
-        stroke={INDIGO}
-        strokeDasharray="4 3"
-      />
-      <text x={px(0.5) + 5} y={y0 + 2} fontSize={11} fill={INDIGO}>
-        θ₀
-      </text>
-      <path
-        d={curve}
-        fill="none"
-        stroke={ORANGE}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-      {/* poor ground: long, direct steps */}
-      <path
-        d={pathOf(DIRECT)}
-        transform={`translate(${x0 + 8} 64)`}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={1.3}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <text x={x0 + 8} y={104} fontSize={10} fill="rgba(255,255,255,0.75)">
-        poor ground:
-      </text>
-      <text x={x0 + 8} y={116} fontSize={10} fill="rgba(255,255,255,0.75)">
-        long, direct steps
-      </text>
-      {/* good habitat: short, tortuous steps */}
-      <path
-        d={pathOf(TANGLED)}
-        transform={`translate(${px(0.78)} 84)`}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={1.3}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <text
-        x={x1}
-        y={34}
-        fontSize={10}
-        fill="rgba(255,255,255,0.75)"
-        textAnchor="end"
-      >
-        good habitat:
-      </text>
-      <text
-        x={x1}
-        y={46}
-        fontSize={10}
-        fill="rgba(255,255,255,0.75)"
-        textAnchor="end"
-      >
-        short, tight steps
-      </text>
-      <text
-        x={(x0 + x1) / 2}
-        y={y1 + 18}
-        fontSize={11}
-        fill="rgba(255,255,255,0.7)"
-        textAnchor="middle"
-      >
-        Recent habitat quality (s̄)
-      </text>
-      <text
-        transform={`translate(12 ${(y0 + y1) / 2}) rotate(-90)`}
-        fontSize={11}
-        fill="rgba(255,255,255,0.7)"
-        textAnchor="middle"
-      >
-        Step length factor (τ)
-      </text>
-    </svg>
-  );
-}
+  const out: XY[] = [];
+  for (let k = 0; k < 6; k++) {
+    let t = rand() * total;
+    for (const cell of cells) {
+      t -= cell.w;
+      if (t <= 0) {
+        out.push([r1(cell.u * 100), r1(cell.v * 100)]);
+        break;
+      }
+    }
+  }
+  return out;
+})();
 
-export function EnergyFigure() {
-  const x0 = 40;
-  const x1 = 288;
-  const y0 = 18;
-  const y1 = 142;
-  const tc = 0.587;
-  const px = (t: number) => x0 + t * (x1 - x0);
-  const py = (e: number) => y1 - e * (y1 - y0);
-  const energy = (t: number) => 0.95 - 0.75 * t;
-  const need = (t: number) => {
-    const d = t <= tc ? t / tc : (1 - t) / (1 - tc);
-    return 0.08 + 0.43 * d;
-  };
-  const line = (fn: (t: number) => number) =>
-    Array.from({ length: 61 }, (_, i) => {
-      const t = i / 60;
-      return `${i ? "L" : "M"}${r1(px(t))} ${r1(py(fn(t)))}`;
-    }).join("");
-
+export function HeadingOutFigure() {
   return (
-    <svg
-      viewBox="0 0 300 190"
-      className={FRAME}
-      role="img"
-      aria-label="Energy remaining falls through a trip while the energy needed to get home rises then falls. When they meet the animal switches to Returning."
-    >
-      <rect
-        x={px(tc)}
-        y={y0 - 8}
-        width={x1 - px(tc)}
-        height={y1 - y0 + 8}
-        fill={PINK}
-        fillOpacity={0.12}
-      />
-      <text
-        x={(px(tc) + x1) / 2}
-        y={y0 + 6}
-        fontSize={11}
-        fill={PINK}
-        textAnchor="middle"
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+      <Fig
+        title="Smooth, winding turns"
+        tone="text-indigo-300"
+        caption="Each turn is centred on the last, so the animal keeps curving (blue) instead of changing direction at random (grey)."
       >
-        Returning
-      </text>
-      <path
-        d={`M${x0} ${y0 - 8}V${y1}H${x1 + 4}`}
-        fill="none"
-        stroke="rgba(255,255,255,0.35)"
-      />
-      <path
-        d={line(need)}
-        fill="none"
-        stroke={INDIGO}
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-      />
-      <path
-        d={line(energy)}
-        fill="none"
-        stroke={ORANGE}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-      <circle
-        cx={px(tc)}
-        cy={py(energy(tc))}
-        r={6}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={1.4}
-      />
-      <text
-        x={px(tc)}
-        y={py(energy(tc)) + 36}
-        fontSize={10}
-        fill="#fff"
-        textAnchor="middle"
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="Two tracks: a jittery one that changes direction at random and a smooth, curving one."
+        >
+          <path
+            d={pathOf(JITTERY)}
+            fill="none"
+            stroke="rgba(255,255,255,0.55)"
+            strokeWidth={0.9}
+            strokeLinejoin="round"
+          />
+          <path
+            d={pathOf(SMOOTH)}
+            fill="none"
+            stroke="#a5b4fc"
+            strokeWidth={1.4}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      </Fig>
+
+      <Fig
+        title="A push away from the nest"
+        tone="text-orange-300"
+        caption="A preference for heading directly away from the nest stops an outbound animal wandering back across it."
       >
-        switch to Returning
-      </text>
-      <text
-        x={(x0 + x1) / 2}
-        y={y1 + 18}
-        fontSize={11}
-        fill="rgba(255,255,255,0.7)"
-        textAnchor="middle"
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="Outbound tracks fanning away from the nest in every direction inside a dashed range circle."
+        >
+          <circle
+            cx={50}
+            cy={50}
+            r={46}
+            fill="none"
+            stroke="rgba(255,255,255,0.3)"
+            strokeDasharray="3 3"
+          />
+          {OUTWARD_TRACKS.map((t, i) => (
+            <path
+              key={i}
+              d={pathOf(t)}
+              fill="none"
+              stroke={ORANGE}
+              strokeWidth={1.1}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              opacity={0.9}
+            />
+          ))}
+          <Nest />
+        </svg>
+      </Fig>
+
+      <Fig
+        title="Optional: a trip goal"
+        tone="text-yellow-300"
+        caption="Off by default. If on, each trip’s goal is drawn from within the range, favouring good habitat. Blurred knowledge and avoiding recent patches are optional too."
       >
-        Time through the trip
-      </text>
-      <text
-        transform={`translate(11 ${(y0 + y1) / 2}) rotate(-90)`}
-        fontSize={11}
-        fill="rgba(255,255,255,0.7)"
-        textAnchor="middle"
-      >
-        Energy
-      </text>
-      <g fontSize={10}>
-        <line
-          x1={x0}
-          x2={x0 + 14}
-          y1={178}
-          y2={178}
-          stroke={ORANGE}
-          strokeWidth={2.5}
-        />
-        <text x={x0 + 19} y={181} fill="rgba(255,255,255,0.75)">
-          Energy left
-        </text>
-        <line
-          x1={x0 + 88}
-          x2={x0 + 102}
-          y1={178}
-          y2={178}
-          stroke={INDIGO}
-          strokeWidth={2.5}
-        />
-        <text x={x0 + 107} y={181} fill="rgba(255,255,255,0.75)">
-          Needed to get home
-        </text>
-      </g>
-    </svg>
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="Landscape with four peaks and six trip goals drawn inside the range circle, mostly near the peaks."
+        >
+          <FieldHeat field={FIELDS.L4} />
+          <circle
+            cx={50}
+            cy={50}
+            r={GOAL_RADIUS * 100}
+            fill="none"
+            stroke="rgba(255,255,255,0.6)"
+            strokeDasharray="3 3"
+          />
+          {TRIP_GOALS.map(([x, y], i) => (
+            <circle
+              key={i}
+              cx={x}
+              cy={y}
+              r={2.6}
+              fill={ORANGE}
+              stroke="#fff"
+              strokeWidth={0.9}
+            />
+          ))}
+          <Nest />
+        </svg>
+      </Fig>
+    </div>
   );
 }

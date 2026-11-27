@@ -7,18 +7,12 @@ import StateDiagram from "@/components/simulations/StateDiagram";
 import Equation from "@/components/ui/Equation";
 import GeographicProfilingDiagram from "@/components/simulations/GeographicProfilingDiagram";
 import {
-  ArsFigure,
-  EnergyFigure,
+  HeadingOutFigure,
   PrinciplesFigure,
   ResearchPipeline,
-  UtilityFigure,
+  StateChanceFigure,
+  StepChoiceFigure,
 } from "@/components/simulations/ConceptFigures";
-import {
-  BenchmarkLandscapes,
-  CoverageChart,
-  GoalLegend,
-  GoalSelectionMaps,
-} from "@/components/simulations/ModelFigures";
 
 export default function ResearchPage() {
   return (
@@ -277,21 +271,19 @@ export default function ResearchPage() {
             </Lead>
             <P>
               The model sits within central-place foraging theory and pairs it
-              with a resource-selection movement rule. At every time step the
-              animal chooses its next heading from a small set of candidates
-              using a stochastic, utility-weighted rule, rather than moving at
-              random or always taking the single best option. This is the same
-              family as step-selection functions in the movement ecology
-              literature, adapted here to a fixed set of headings instead of a
-              step-length and turning-angle distribution fitted to telemetry
-              data.
+              with a step-selection movement rule. At every step the animal
+              draws a set of candidate moves and picks one with probability
+              proportional to exp(score), rather than moving at random or always
+              taking the single best option. This is the generative model behind
+              integrated step selection analysis, so a fit to GPS tracks
+              estimates exactly the process simulated here.
             </P>
             <P>
               The environment is a static raster: a habitat suitability surface
-              between 0 and 1, with optional friction and barrier layers. The
-              animal’s state (position, heading, energy and behavioural mode)
-              advances by exactly one time step per model iteration, and nothing
-              happens outside that update rule.
+              between 0 and 1. There is no energy budget or territory, and the
+              only spatial limit is a maximum foraging radius around the nest.
+              All behaviour is set by a file of named parameters in real units
+              (metres and seconds), so a species is a parameter file.
             </P>
             <P last>
               Below, a recorded run of the model shows how each step is chosen
@@ -314,48 +306,35 @@ export default function ResearchPage() {
         {/* =========================================
             SECTION 07: BEHAVIOURAL STATES
         ========================================= */}
-        <Section title="7. Five behavioural states" indicator={false} fit>
+        <Section title="7. Four behavioural states" indicator={false} fit>
           <Panel className="lg:p-6">
-            <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center">
+            <div className="lg:grid lg:grid-cols-[1.2fr_1fr] lg:gap-8 lg:items-center">
               <div>
                 <StateDiagram labels className="w-full max-w-2xl mx-auto" />
                 <p className="mt-2 mb-6 lg:mb-0 text-xs md:text-sm text-white/60 leading-relaxed max-w-2xl mx-auto text-center">
-                  Transitions are deterministic functions of the animal’s energy
-                  or what it encounters. All of the randomness lives in the
-                  movement rule. A hard energy constraint can force a return
-                  from any outbound state at any time.
+                  Every change of state is a random event, a chance on each
+                  step, not a fixed threshold or timer.
                 </p>
               </div>
               <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-4 lg:gap-y-3 text-sm md:text-base lg:text-sm text-white/75 leading-relaxed">
                 <State name="Resting" colour="#94a3b8">
-                  At the nest, where energy recovers at a fixed rate. The animal
-                  leaves once its energy (or, for an animal provisioning
-                  dependent young, its own or the brood’s) falls below a hunger
-                  threshold.
+                  At the nest for a random rest time, then off in a random
+                  direction.
                 </State>
-                <State name="Ranging" colour="#a5b4fc">
-                  Exploratory, low-motivation movement for self-provisioning
-                  animals above the hunger threshold. Habitat attraction is
-                  active but downweighted. Provisioning animals skip this state,
-                  since every trip is driven by need.
-                </State>
-                <State name="Searching" colour="#7aa2ff">
-                  Directed, motivated movement towards finding a resource, with
-                  habitat selection at full strength.
+                <State name="Outbound" colour="#a5b4fc">
+                  Smoothly curving movement that prefers heading away from the
+                  nest and favours better habitat. Each step has a chance of
+                  starting to forage, which rises with the habitat score.
                 </State>
                 <State name="Foraging" colour="#fb923c">
-                  Starts once local suitability passes an entry threshold.
-                  Movement becomes slower and tighter (area-restricted search)
-                  while the animal repeatedly attempts extraction. Success has a
-                  fixed probability per attempt, independent of suitability:
-                  suitability decides whether a patch is acceptable, the
-                  probability sets how efficiently it is exploited. A lower exit
-                  threshold avoids flickering between states at the boundary.
+                  Short, regular, tightly curving steps with a strong habitat
+                  weight, so the animal is drawn into a patch and works its
+                  richer parts. If it slips below a high score it tries to turn
+                  back to the last good place.
                 </State>
                 <State name="Returning" colour="#f472b6">
-                  Direct movement to the nest, not governed by the stochastic
-                  rule: a laden animal’s route home is assumed not to be a
-                  resource-selection decision.
+                  Step selection with the nest as the goal and a strong pull
+                  towards it, ignoring the landscape. It rests on arrival.
                 </State>
               </dl>
             </div>
@@ -368,132 +347,71 @@ export default function ResearchPage() {
         <Section title="8. Choosing each step" indicator={false} fit>
           <Panel className="lg:p-6">
             <P>
-              In every state except Returning, the animal chooses among{" "}
-              <Em>K</Em> = 16 candidate headings evenly spaced around the
-              circle. Each heading θ is given a utility, and the heading taken
-              is drawn with probability proportional to exp(<Em>U</Em>): a
-              softmax rule, deliberately not an argmax, which gives genuinely
-              stochastic, individually varying trajectories under fixed
-              parameters.
+              At every step the animal draws <Em>K</Em> = 32 candidate moves
+              from its movement kernel (a random step length and a turn near its
+              recent curve), scores each by adding up named terms, and draws one
+              with probability proportional to exp(score): a softmax rule,
+              deliberately not an argmax, so tracks are stochastic and differ
+              between individuals under fixed parameters.
             </P>
             <div className="my-5 lg:my-3 rounded-sm border border-white/10 bg-black/30 px-4 py-4 lg:py-3 space-y-4 lg:space-y-2 text-base md:text-lg lg:text-base">
-              <Equation tex={EQ_UTILITY} />
+              <Equation tex={EQ_SCORE} />
               <Equation tex={EQ_SOFTMAX} />
             </div>
-            <UtilityFigure />
+            <StepChoiceFigure />
             <p className="mt-4 lg:mt-3 text-xs text-white/60 leading-relaxed">
-              The utility also includes a soft penalty beyond an operational
-              radius from the nest, and barrier repulsion (not used in this
-              project). Steps that would leave the domain are penalised, then
-              reflected so momentum is kept.
+              Not every term is on in every state: patch return applies only
+              while foraging, the goal term mainly while returning, and the
+              habitat weight is 0 when returning. Candidates that would leave
+              the map are excluded.
             </p>
           </Panel>
         </Section>
 
         {/* =========================================
-            SECTION 09: ARS AND ENERGY
+            SECTION 09: RANDOM STATE CHANGES AND THE RANGE EDGE
         ========================================= */}
         <Section
-          title="9. Area-restricted search and energy"
+          title="9. Random state changes and the edge of the range"
           indicator={false}
           fit
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <Panel className="lg:p-6">
-              <h3 className="text-base md:text-lg font-semibold text-white mb-3">
-                Area-restricted search
-              </h3>
-              <ArsFigure />
-              <P last>
-                Foragers move fast and directly through poor ground, then slower
-                and tighter once they find resources. τ scales step length (up
-                to 1.5×) and resets each trip. It uses only cells the animal has
-                already visited, and θ₀ is the same threshold that starts
-                Foraging.
-              </P>
-            </Panel>
-            <Panel className="lg:p-6">
-              <h3 className="text-base md:text-lg font-semibold text-white mb-3">
-                Energetic constraints
-              </h3>
-              <EnergyFigure />
-              <P last>
-                Movement spends a scalar energy budget (and, for an animal
-                provisioning young, a separate offspring pool). At every step a
-                hard check switches the animal to Returning if its energy would
-                not cover the straight-line return plus a safety margin,
-                overriding the movement rule. It is a simple, deterministic
-                stand-in for avoiding starvation.
-              </P>
-            </Panel>
-          </div>
+          <Panel className="lg:p-6">
+            <P>
+              Nothing switches on a fixed threshold. Each change of state is a
+              chance on a step, shaped by the habitat score where the animal is.
+            </P>
+            <StateChanceFigure />
+          </Panel>
         </Section>
 
         {/* =========================================
-            SECTION 10: GOAL ATTRACTION
+            SECTION 10: HEADING OUT
         ========================================= */}
-        <Section title="10. Choosing where to head" indicator={false} fit>
+        <Section
+          title="10. Where does an outbound animal head?"
+          indicator={false}
+          fit
+        >
           <Panel className="lg:p-6">
-            <Lead>
-              The least standard part of the model is a constant pull towards a
-              goal location, and how that goal is chosen took three attempts.
-            </Lead>
+            <Lead>By default an outbound animal has no destination.</Lead>
             <P last>
-              Habitat attraction fades to nothing far from a patch, leaving an
-              unbiased random walk. A constant bias fixes that, but what it
-              points at is the question. Each version was replaced because of a
-              failure found by inspecting simulated tracks, not by reasoning in
-              advance.
+              It finds habitat through smooth, persistent turning, a steady push
+              away from the nest and habitat selection, so trips are exploratory
+              searches rather than direct journeys. The only strong pull towards
+              a place is the pull home while returning, unless a trip goal is
+              switched on.
             </P>
           </Panel>
           <div className="mt-4 md:mt-6 lg:mt-4">
-            <GoalSelectionMaps />
-            <GoalLegend />
+            <HeadingOutFigure />
           </div>
-        </Section>
-
-        {/* =========================================
-            SECTION 11: BENCHMARKS AND MEASUREMENT
-        ========================================= */}
-        <Section
-          title="11. Benchmark landscapes and what is measured"
-          indicator={false}
-          fit
-        >
-          <Panel className="lg:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
-              <div>
-                <h3 className="text-base md:text-lg font-semibold text-white mb-2">
-                  Four stylised landscapes
-                </h3>
-                <p className="mb-3 text-sm text-white/75 leading-relaxed">
-                  Skew (one dominant region or several) crossed with contiguity
-                  (connected or not). Benchmark cases, not realism: each
-                  stresses a different part of the movement and goal-selection
-                  logic.
-                </p>
-                <BenchmarkLandscapes />
-              </div>
-              <div>
-                <h3 className="text-base md:text-lg font-semibold text-white mb-2">
-                  What the first test measures
-                </h3>
-                <p className="mb-3 text-sm text-white/75 leading-relaxed">
-                  As a run gets longer, how much of the domain does the track
-                  cover? Runs of 20,000 to 100,000 steps (one parameterisation,
-                  fixed seed) record the share of habitat visited, and an elbow
-                  heuristic finds where extra simulation stops adding coverage.
-                </p>
-                <CoverageChart />
-              </div>
-            </div>
-            <p className="mt-6 lg:mt-4 text-sm md:text-base text-yellow-300 leading-relaxed">
-              My current work is focussed around integrating ecological rasters
-              with the animal’s movement model, allowing for avoidance of
-              ecological obstacles and a greater affinity for suitable habitat
-              when in a foraging state.
-            </p>
-          </Panel>
+          <p className="mt-4 lg:mt-3 text-sm md:text-base text-yellow-300 leading-relaxed">
+            My current work is focussed around integrating ecological rasters
+            with the animal’s movement model, allowing for avoidance of
+            ecological obstacles and a greater affinity for suitable habitat
+            when in a foraging state.
+          </p>
         </Section>
       </div>
     </main>
@@ -504,8 +422,8 @@ export default function ResearchPage() {
 // Equations
 // ---------------------------------------------------------------------------
 
-const EQ_UTILITY = String.raw`U(\theta)=\gamma\cos(\theta-\phi)+\beta_{\text{bias}}\cos(\theta-\psi)+\beta_{h}\,s(\theta)\,a+\beta_{u}\,r(\theta)+\beta_{t}\max\bigl(0,\,d(\theta)-R\bigr)`;
-const EQ_SOFTMAX = String.raw`P(\theta_k)=\dfrac{e^{U(\theta_k)}}{\sum_{j=1}^{K}e^{U(\theta_j)}},\qquad K=16`;
+const EQ_SCORE = String.raw`S_k=w\,\beta_h\,h(x_k)+\beta_r\max\bigl(0,\,d_k-R\bigr)+\beta_p\cos(\theta_k-\theta_{\text{patch}})+f\,\beta_o\cos(\theta_k-\theta_{\text{away}})+\beta_g\cos(\theta_k-\theta_{\text{goal}})`;
+const EQ_SOFTMAX = String.raw`P_k=\dfrac{e^{S_k}}{\sum_{j=1}^{K}e^{S_j}},\qquad K=32`;
 
 // ---------------------------------------------------------------------------
 // Layout helpers for the model sections
