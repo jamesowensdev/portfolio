@@ -134,7 +134,10 @@ export class Flock {
     return {
       x: w * (0.5 + 0.24 * Math.sin(t * 0.0042) + 0.07 * Math.sin(t * 0.0098 + 1.3)),
       y: h * (0.5 + 0.22 * Math.sin(t * 0.0033 + 0.7) + 0.05 * Math.sin(t * 0.0083)),
-      radius: Math.max(220, Math.min(w, h) * 0.34),
+      radius: Math.max(
+        220 * Math.max(0.55, Math.min(1, Math.min(w, h) / 700)),
+        Math.min(w, h) * 0.34,
+      ),
     };
   }
 
@@ -148,7 +151,10 @@ export class Flock {
     const roost = this.roost();
     const P2 = PERCEPTION * PERCEPTION;
     const S2 = SEPARATION * SEPARATION;
-    const M = 110; // soft screen margin
+    // Screen-scale factor: the scare radius and screen margin are fixed pixel
+    // values tuned for desktop, which are far too large on a phone.
+    const k = Math.max(0.55, Math.min(1, Math.min(width, height) / 700));
+    const M = 110 * k; // soft screen margin
 
     // --- spatial hash -----------------------------------------------------
     head.fill(-1);
@@ -161,7 +167,8 @@ export class Flock {
     }
 
     const fleeing = pointer && pointer.active;
-    const FR2 = FLEE_RADIUS * FLEE_RADIUS;
+    const fleeRadius = FLEE_RADIUS * k;
+    const FR2 = fleeRadius * fleeRadius;
 
     for (let i = 0; i < n; i++) {
       const xi = x[i];
@@ -260,7 +267,7 @@ export class Flock {
         const d2 = dx * dx + dy * dy;
         if (d2 < FR2) {
           const d = Math.sqrt(d2) || 1;
-          const f = 1 - d / FLEE_RADIUS;
+          const f = 1 - d / fleeRadius;
           const push = f * f * FLEE_FORCE;
           fx += (dx / d) * push;
           fy += (dy / d) * push;
