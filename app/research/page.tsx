@@ -304,6 +304,7 @@ export default function ResearchPage() {
             SECTION 06: RECORDED RUN
         ========================================= */}
         <Section
+          id="step-viewer"
           title="6. How does the model choose a step?"
           indicator={false}
           fit
@@ -449,7 +450,7 @@ export default function ResearchPage() {
         {/* =========================================
             SECTION 12: NEXT STEPS
         ========================================= */}
-        <Section title="12. Next steps" indicator={false} fit>
+        <Section id="next-steps" title="12. Next steps" indicator={false} fit>
           <Panel className="lg:p-6">
             <Lead>Where do the current Bayesian GP models break down?</Lead>
             <P last>
@@ -485,11 +486,13 @@ const EQ_SOFTMAX = String.raw`P_k=\dfrac{e^{S_k}}{\sum_{j=1}^{K}e^{S_j}},\qquad 
 // ---------------------------------------------------------------------------
 
 function Section({
+  id,
   title,
   indicator = true,
   fit = false,
   children,
 }: {
+  id?: string;
   title: string;
   indicator?: boolean;
   /** tighter vertical padding so a tall widget fits in one snapped view */
@@ -498,6 +501,7 @@ function Section({
 }) {
   return (
     <section
+      id={id}
       className={`min-h-[100dvh] w-full snap-start flex flex-col justify-start md:justify-center px-6 pt-24 pb-16 relative ${
         fit ? "lg:pt-20 lg:pb-6" : "md:py-24"
       }`}
