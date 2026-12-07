@@ -72,7 +72,8 @@ export default function ResearchPage() {
               </p>
 
               <p className="text-lg md:text-xl leading-relaxed text-indigo-400 font-light mb-0">
-                Testing where a criminology tool breaks down in ecology
+                From purely spatial to ecologically informed geographic
+                profiling
               </p>
             </div>
           </motion.div>
