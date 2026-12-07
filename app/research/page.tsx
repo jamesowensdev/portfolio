@@ -459,6 +459,10 @@ export default function ResearchPage() {
               of simulated landscapes varying across habitat fraction,
               aggregation and barycentre skew.
             </P>
+            <p className="mt-4 text-sm md:text-base text-yellow-300 leading-relaxed">
+              Using the results from this testing, development will begin on an
+              ecologically focused Bayesian GP model.
+            </p>
           </Panel>
           <div className="mt-4 md:mt-6 lg:mt-4">
             <FractalRuns />
