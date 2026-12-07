@@ -1068,8 +1068,78 @@ function track(
   return pts;
 }
 
-const JITTERY = track(5, 60, 1.7, 0, 0.6, [12, 30], deg(10));
-const SMOOTH = track(6, 60, 1.7, 0.96, 0.05, [12, 78], deg(-10));
+/** A track that also records the direction of each turn (positive = right). */
+function turnTrack(
+  seed: number,
+  steps: number,
+  len: number,
+  persistence: number,
+  noise: number,
+  start: XY,
+): { pts: XY[]; turns: number[] } {
+  const rand = mulberry32(seed);
+  let [x, y] = start;
+  let h = 0;
+  let turn = 0;
+  const pts: XY[] = [[r1(x), r1(y)]];
+  const turns: number[] = [];
+  for (let i = 0; i < steps; i++) {
+    turn = persistence * turn + gaussian(rand) * noise;
+    h += turn;
+    x += Math.cos(h) * len;
+    y += Math.sin(h) * len;
+    pts.push([r1(x), r1(y)]);
+    turns.push(turn);
+  }
+  return { pts, turns };
+}
+
+/** Group a track into runs of consecutive right or left turns. */
+function turnRuns(t: { pts: XY[]; turns: number[] }) {
+  const runs: { d: string; right: boolean }[] = [];
+  let cur: { d: string; right: boolean } | null = null;
+  t.turns.forEach((turn, i) => {
+    const right = turn > 0;
+    const [x0, y0] = t.pts[i];
+    const [x1, y1] = t.pts[i + 1];
+    if (!cur || cur.right !== right) {
+      cur = { d: `M${x0} ${y0}`, right };
+      runs.push(cur);
+    }
+    cur.d += `L${x1} ${y1}`;
+  });
+  return runs;
+}
+
+const NO_MEMORY = turnTrack(9, 80, 2.4, 0, 0.5, [14, 55]);
+const WITH_MEMORY = turnTrack(34, 80, 2.4, 0.93, 0.07, [14, 55]);
+
+function TurnTrack({ track }: { track: { pts: XY[]; turns: number[] } }) {
+  const start = track.pts[0];
+  return (
+    <>
+      {turnRuns(track).map((run, i) => (
+        <path
+          key={i}
+          d={run.d}
+          fill="none"
+          stroke={run.right ? ORANGE : INDIGO}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      ))}
+      <circle
+        cx={start[0]}
+        cy={start[1]}
+        r={2.4}
+        fill="#fff"
+        stroke="#050214"
+        strokeWidth={0.7}
+      />
+    </>
+  );
+}
 
 const NEST_C: XY = [50, 50];
 const OUTWARD_TRACKS: XY[][] = Array.from({ length: 8 }, (_, i) =>
@@ -1106,38 +1176,36 @@ const TRIP_GOALS: XY[] = (() => {
   return out;
 })();
 
-const SQUARE_BIG =
-  "block rounded-sm border border-white/10 bg-[#050214] w-auto h-auto max-h-[40dvh] lg:max-h-[30dvh] mx-auto aspect-square";
-
 export function HeadingOutFigure() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
       <Fig
-        title="Smooth, winding turns"
+        title="No turn memory"
         tone="text-indigo-300"
-        caption="Each turn is centred on the last, so the animal keeps curving (blue) instead of changing direction at random (grey)."
+        caption="Each turn is independent, so the animal flips between turning left (blue) and right (orange) and tangles up near its start."
       >
         <svg
           viewBox="0 0 100 100"
-          className={SQUARE_BIG}
+          className={SQUARE}
           role="img"
-          aria-label="Two tracks: a jittery one that changes direction at random and a smooth, curving one."
+          aria-label="A short, tangled track that keeps switching between left and right turns."
         >
-          <path
-            d={pathOf(JITTERY)}
-            fill="none"
-            stroke="rgba(255,255,255,0.55)"
-            strokeWidth={0.9}
-            strokeLinejoin="round"
-          />
-          <path
-            d={pathOf(SMOOTH)}
-            fill="none"
-            stroke="#a5b4fc"
-            strokeWidth={1.4}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
+          <TurnTrack track={NO_MEMORY} />
+        </svg>
+      </Fig>
+
+      <Fig
+        title="Turn memory"
+        tone="text-indigo-300"
+        caption="Each turn is centred on the last, so it keeps curving the same way for long stretches and carries on further, in smooth, winding paths."
+      >
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="A long, smooth, winding track made of long runs of left or right turns."
+        >
+          <TurnTrack track={WITH_MEMORY} />
         </svg>
       </Fig>
 
@@ -1148,7 +1216,7 @@ export function HeadingOutFigure() {
       >
         <svg
           viewBox="0 0 100 100"
-          className={SQUARE_BIG}
+          className={SQUARE}
           role="img"
           aria-label="Outbound tracks fanning away from the nest in every direction inside a dashed range circle."
         >

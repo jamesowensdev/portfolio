@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import ScrollIndicator from "@/components/ui/ScrollIndicator";
 import StepSelectionViewer from "@/components/simulations/StepSelectionViewer";
 import StateDiagram from "@/components/simulations/StateDiagram";
+import FractalRuns from "@/components/simulations/FractalRuns";
 import Equation from "@/components/ui/Equation";
 import GeographicProfilingDiagram from "@/components/simulations/GeographicProfilingDiagram";
 import {
@@ -409,7 +410,7 @@ export default function ResearchPage() {
               away from the nest and habitat selection, so trips are exploratory
               searches rather than direct journeys. The only strong pull towards
               a place is the pull home while returning, unless the trip is given
-              a goal (next section).
+              a goal.
             </P>
           </Panel>
           <div className="mt-4 md:mt-6 lg:mt-4">
@@ -443,6 +444,25 @@ export default function ResearchPage() {
             ecological obstacles and a greater affinity for suitable habitat
             when in a foraging state.
           </p>
+        </Section>
+
+        {/* =========================================
+            SECTION 12: NEXT STEPS
+        ========================================= */}
+        <Section title="12. Next steps" indicator={false} fit>
+          <Panel className="lg:p-6">
+            <Lead>Where do the current Bayesian GP models break down?</Lead>
+            <P last>
+              This current iteration of the model is being used for preliminary
+              assessment of the shortcomings of the 2 most recent Bayesian
+              implementations of Rossmo&rsquo;s GP formula, utilising an array
+              of simulated landscapes varying across habitat fraction,
+              aggregation and barycentre skew.
+            </P>
+          </Panel>
+          <div className="mt-4 md:mt-6 lg:mt-4">
+            <FractalRuns />
+          </div>
         </Section>
       </div>
     </main>
