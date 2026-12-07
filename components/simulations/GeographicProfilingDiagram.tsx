@@ -1,7 +1,7 @@
 /**
  * Static, image-style explainer for geographic profiling (Rossmo's formula).
- * Three panels: what one sighting implies, the distance rule behind it, and
- * what happens when many sightings are combined. Everything is precomputed
+ * Three panels: what one incident implies, the distance rule behind it, and
+ * what happens when many incidents are combined. Everything is precomputed
  * once at module load and drawn as plain SVG, so there is nothing interactive.
  */
 
@@ -73,11 +73,11 @@ function levelColour(level: number): { fill: string; opacity: number } {
   return { fill: `rgb(${r}, ${g}, ${b})`, opacity: 0.15 + n * 0.75 };
 }
 
-// --- panel 1: a single sighting -------------------------------------------
+// --- panel 1: a single incident -------------------------------------------
 const ONE: readonly XY[] = [[W / 2, H / 2]];
 const ONE_SURFACE = surface(ONE);
 
-// --- panel 3: several sightings around an unknown anchor --------------------
+// --- panel 3: several incidents around an unknown anchor --------------------
 const ANCHOR: XY = [W / 2, H / 2];
 const MANY: readonly XY[] = (
   [
@@ -181,17 +181,17 @@ function Panel({
 export default function GeographicProfilingDiagram() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-2xl">
-      {/* 1: one sighting -> a ring of possible anchor locations */}
+      {/* 1: one incident -> a ring of possible anchor locations */}
       <Panel
         step={1}
-        title="One sighting"
-        caption="One sighting doesn’t say which way the anchor lies, so it could be anywhere in a ring around it. The hollow centre is the buffer zone."
+        title="One incident"
+        caption="One incident doesn’t say which way the anchor lies, so it could be anywhere in a ring around it. The hollow centre is the buffer zone."
       >
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className={FRAME}
           role="img"
-          aria-label="Heat map for a single sighting: a ring of high probability around the sighting with a low-probability hole at its centre."
+          aria-label="Heat map for a single incident: a ring of high probability around the incident with a low-probability hole at its centre."
         >
           <Heat paths={ONE_SURFACE.paths} />
           <circle
@@ -205,7 +205,7 @@ export default function GeographicProfilingDiagram() {
           />
           <Dot x={ONE[0][0]} y={ONE[0][1]} />
           <text x={ONE[0][0] + 8} y={ONE[0][1] + 4} fontSize={11} fill="#fff">
-            Sighting
+            Incident
           </text>
           <text
             x={ONE[0][0]}
@@ -229,7 +229,7 @@ export default function GeographicProfilingDiagram() {
           viewBox={`0 0 ${W} ${H}`}
           className={FRAME}
           role="img"
-          aria-label="Curve of probability against distance from a sighting: low inside the buffer zone, peaking at its edge, then decaying with distance."
+          aria-label="Curve of probability against distance from a incident: low inside the buffer zone, peaking at its edge, then decaying with distance."
         >
           {/* axes */}
           <path
@@ -312,7 +312,7 @@ export default function GeographicProfilingDiagram() {
             fill="rgba(255,255,255,0.7)"
             textAnchor="middle"
           >
-            Distance from the sighting
+            Distance from the incident
           </text>
           <text
             transform={`translate(13 ${(CY0 + CY1) / 2}) rotate(-90)`}
@@ -325,17 +325,17 @@ export default function GeographicProfilingDiagram() {
         </svg>
       </Panel>
 
-      {/* 3: many sightings -> a hotzone */}
+      {/* 3: many incidents -> a hotzone */}
       <Panel
         step={3}
-        title="Many sightings"
-        caption="Add up the rings from every sighting. They overlap most where the animal’s anchor point is, which gives the search area."
+        title="Many incidents"
+        caption="Add up the rings from every incident. They overlap most where the anchor point is, which gives the search area."
       >
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className={FRAME}
           role="img"
-          aria-label="Heat map combining the rings from eight sightings: they overlap in a bright hotzone at the estimated anchor point."
+          aria-label="Heat map combining the rings from eight incidents: they overlap in a bright hotzone at the estimated anchor point."
         >
           <Heat paths={MANY_SURFACE.paths} />
           {MANY.map(([x, y], i) => (

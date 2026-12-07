@@ -7,6 +7,7 @@ import StateDiagram from "@/components/simulations/StateDiagram";
 import Equation from "@/components/ui/Equation";
 import GeographicProfilingDiagram from "@/components/simulations/GeographicProfilingDiagram";
 import {
+  GoalFigure,
   HeadingOutFigure,
   PrinciplesFigure,
   ResearchPipeline,
@@ -55,21 +56,22 @@ export default function ResearchPage() {
           >
             <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-yellow-300 font-light mb-6">
-                My core research investigates using geographic profiling (GP)
-                methods to identify wildlife breeding sites from sighting data
-                and assessing their efficacy across species and landscapes.
+                My core research investigates the use of geographic profiling
+                (GP) methods to identify wildlife breeding sites from sighting
+                data, and assesses how well they work across species and
+                landscapes.
               </p>
               <p className="text-sm md:text-base text-white/75 leading-relaxed mb-8">
                 By assessing the performance of current Bayesian GP models using
                 simulated data, my aim is to find the breaking point at which
-                the models&apos; accuracy fails when applied to real-world
+                the models&rsquo; accuracy fails when applied to real-world
                 ecological data. This analysis will then act as a springboard
-                for further research into developing GP models specially for
-                ecological data analysis.
+                for further research into developing GP models designed
+                specifically for ecological data.
               </p>
 
               <p className="text-lg md:text-xl leading-relaxed text-indigo-400 font-light mb-0">
-                From spatial models to ecological models
+                Testing where a criminology tool breaks down in ecology
               </p>
             </div>
           </motion.div>
@@ -95,16 +97,20 @@ export default function ResearchPage() {
 
             <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
-                Theoretical Background
+                Theoretical background
               </p>
               <p className="text-sm md:text-base text-white/75 leading-relaxed mb-4">
-                Geographic profiling is a technique developed in Criminology by
-                Dr Kim Rossmo to help deal with the information overload
-                associated with serial crimes. It allows law enforcement to more
-                accurately focus investigation efforts by estimating a
-                criminal&apos;s anchor point (home, workplace, etc.).
+                Geographic profiling is a technique developed in criminology by
+                Dr Kim Rossmo to help police cope with the information overload
+                that comes with serial crimes. Given the locations of a linked
+                series of crimes, it estimates where the offender is most likely
+                to be based: their anchor point, such as a home or workplace.
+                Instead of naming a single spot, it produces a probability map
+                that ranks every location in the area, so investigators can
+                search the most likely places first.
               </p>
               <p className="text-sm md:text-base text-white/75 leading-relaxed">
+                It works because offenders tend to behave in predictable ways.
                 The method rests on three ideas:{" "}
                 <em className="text-yellow-300">least effort</em> (offenders act
                 at the minimum distance needed), a{" "}
@@ -142,20 +148,19 @@ export default function ResearchPage() {
             <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm text-white/75 font-light">
               <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-indigo-400/30 transition-colors">
                 <h4 className="text-xs tracking-wide text-indigo-400 mb-1 md:mb-2">
-                  The Buffer Zone (B)
+                  The buffer zone (B)
                 </h4>
                 <p className="leading-relaxed text-[12px]">
-                  Notice the hollow &quot;donut hole&quot; at the centre of the
-                  ring around each sighting. This represents the biological
-                  buffer zone. Central place foragers rarely hunt immediately
-                  outside their dens to avoid attracting predators to their
-                  vulnerable young.
+                  The hole at the centre of each ring is the buffer zone:
+                  offenders tend to avoid acting right next to their own base,
+                  so the anchor point is unlikely to be very close to any single
+                  incident.
                 </p>
               </div>
 
               <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-orange-400/30 transition-colors">
                 <h4 className="text-xs tracking-wide text-orange-400 mb-1 md:mb-2">
-                  Distance Decay (f & g)
+                  Distance decay (f and g)
                 </h4>
                 <p className="leading-relaxed text-[12px]">
                   These parameters dictate the steepness of the probability
@@ -169,14 +174,14 @@ export default function ResearchPage() {
 
               <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-4 md:p-5 shadow-xl hover:border-yellow-300/30 transition-colors">
                 <h4 className="text-xs tracking-wide text-yellow-300 mb-1 md:mb-2">
-                  Spatial Certainty
+                  Spatial certainty
                 </h4>
                 <p className="leading-relaxed text-[12px]">
-                  Rather than a simple sample size metric, certainty is
+                  Rather than a simple sample-size metric, certainty is
                   calculated using the inverse spatial variance (Hit Score
-                  Area). If the high-probability &quot;hotzone&quot; is smeared
-                  across the entire map, confidence is low. A sharp, dense
-                  mathematical peak results in high confidence.
+                  Area). If the high-probability &ldquo;hotzone&rdquo; is
+                  smeared across the entire map, confidence is low. A sharp,
+                  dense peak results in high confidence.
                 </p>
               </div>
             </div>
@@ -203,14 +208,14 @@ export default function ResearchPage() {
 
             <div className="bg-black/25 backdrop-blur-md border border-white/10 rounded-sm p-6 md:p-8 shadow-2xl prose prose-invert max-w-none">
               <p className="text-lg md:text-xl leading-relaxed text-orange-400 font-light mb-6">
-                Turning crime fighting methods into conservation tools
+                Turning crime-fighting methods into conservation tools
               </p>
               <p className="text-sm md:text-base text-white/75 leading-relaxed">
-                The same principles apply to central place foragers (CPF):
+                The same principles apply to central-place foragers (CPF):
                 species tethered to an anchor point they must return to, such as
                 a roost, nest site, breeding site or food cache. That tether
                 shapes where and how they forage, so their movement can be read
-                against Rossmo&apos;s original concepts.
+                against Rossmo&rsquo;s original concepts.
               </p>
             </div>
 
@@ -246,7 +251,7 @@ export default function ResearchPage() {
                 where the model places the anchor point.
               </p>
               <p className="text-sm md:text-base text-white/75 leading-relaxed">
-                Testing how robust the models are needs sightings across many
+                To test how robust the models are, we need sightings across many
                 species, landscapes and sampling methods, which real data rarely
                 provides. So an agent-based model generates synthetic movement
                 tracks with a known nest, and we sample from those.
@@ -266,7 +271,7 @@ export default function ResearchPage() {
           <Panel>
             <Lead>
               An individual-based model of an animal that repeatedly leaves a
-              fixed home site, forages in a patchy landscape, and returns to
+              fixed home site, forages in a patchy landscape and returns to
               deliver what it finds.
             </Lead>
             <P>
@@ -279,11 +284,13 @@ export default function ResearchPage() {
               estimates exactly the process simulated here.
             </P>
             <P>
-              The environment is a static raster: a habitat suitability surface
-              between 0 and 1. There is no energy budget or territory, and the
-              only spatial limit is a maximum foraging radius around the nest.
-              All behaviour is set by a file of named parameters in real units
-              (metres and seconds), so a species is a parameter file.
+              The environment is a static raster: a foraging-habitat suitability
+              surface between 0 and 1, scoring how good each location is for
+              foraging. There is no energy budget or territory, and the only
+              spatial limit is a maximum foraging radius around the nest. All
+              behaviour is set by a file of named parameters in real units
+              (metres and seconds), so a species is a parameter file. A trip can
+              also be given a goal location (section 11).
             </P>
             <P last>
               Below, a recorded run of the model shows how each step is chosen
@@ -296,7 +303,7 @@ export default function ResearchPage() {
             SECTION 06: RECORDED RUN
         ========================================= */}
         <Section
-          title="6. Watching the model choose a step"
+          title="6. How does the model choose a step?"
           indicator={false}
           fit
         >
@@ -319,12 +326,13 @@ export default function ResearchPage() {
               <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-4 lg:gap-y-3 text-sm md:text-base lg:text-sm text-white/75 leading-relaxed">
                 <State name="Resting" colour="#94a3b8">
                   At the nest for a random rest time, then off in a random
-                  direction.
+                  direction (or roughly towards the trip goal, if there is one).
                 </State>
                 <State name="Outbound" colour="#a5b4fc">
                   Smoothly curving movement that prefers heading away from the
-                  nest and favours better habitat. Each step has a chance of
-                  starting to forage, which rises with the habitat score.
+                  nest, favours better habitat and, if the trip has a goal, is
+                  pulled towards it. Each step has a chance of starting to
+                  forage, which rises with the habitat score.
                 </State>
                 <State name="Foraging" colour="#fb923c">
                   Short, regular, tightly curving steps with a strong habitat
@@ -361,9 +369,10 @@ export default function ResearchPage() {
             <StepChoiceFigure />
             <p className="mt-4 lg:mt-3 text-xs text-white/60 leading-relaxed">
               Not every term is on in every state: patch return applies only
-              while foraging, the goal term mainly while returning, and the
-              habitat weight is 0 when returning. Candidates that would leave
-              the map are excluded.
+              while foraging, and the goal term is the pull home while returning
+              (or the pull towards the trip goal, if there is one). The habitat
+              weight is 0 when returning. Candidates that would leave the map
+              are excluded.
             </p>
           </Panel>
         </Section>
@@ -389,7 +398,7 @@ export default function ResearchPage() {
             SECTION 10: HEADING OUT
         ========================================= */}
         <Section
-          title="10. Where does an outbound animal head?"
+          title="10. How does an outbound animal head out?"
           indicator={false}
           fit
         >
@@ -399,16 +408,38 @@ export default function ResearchPage() {
               It finds habitat through smooth, persistent turning, a steady push
               away from the nest and habitat selection, so trips are exploratory
               searches rather than direct journeys. The only strong pull towards
-              a place is the pull home while returning, unless a trip goal is
-              switched on.
+              a place is the pull home while returning, unless the trip is given
+              a goal (next section).
             </P>
           </Panel>
           <div className="mt-4 md:mt-6 lg:mt-4">
             <HeadingOutFigure />
           </div>
-          <p className="mt-4 lg:mt-3 text-sm md:text-base text-yellow-300 leading-relaxed">
-            My current work is focussed around integrating ecological rasters
-            with the animal’s movement model, allowing for avoidance of
+        </Section>
+
+        {/* =========================================
+            SECTION 11: THE TRIP GOAL
+        ========================================= */}
+        <Section title="11. Giving a trip a goal" indicator={false} fit>
+          <Panel className="lg:p-6">
+            <Lead>A goal gives the outbound leg a direction.</Lead>
+            <P last>
+              The goal is a single target point, drawn once at the start of each
+              trip. It sets the animal&rsquo;s first heading (towards the goal,
+              with a little random spread; with no goal the direction is random)
+              and then adds a constant pull on every step. Unlike habitat
+              attraction, the pull does not fade in poor habitat. It is off by
+              default. Optionally, the animal&rsquo;s knowledge of the habitat
+              can be blurred and recently used patches avoided, so it does not
+              return to the same place on every trip.
+            </P>
+          </Panel>
+          <div className="mt-4 md:mt-6 lg:mt-4">
+            <GoalFigure />
+          </div>
+          <p className="mt-3 lg:mt-3 text-sm md:text-base text-yellow-300 leading-relaxed">
+            My current work is focused on integrating ecological rasters with
+            the animal&rsquo;s movement model, allowing for avoidance of
             ecological obstacles and a greater affinity for suitable habitat
             when in a foraging state.
           </p>

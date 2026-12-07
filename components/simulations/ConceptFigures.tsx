@@ -564,7 +564,7 @@ export function ResearchPipeline() {
           </svg>
         </Fig>
       </div>
-      <p className="mt-3 text-[11px] text-white/55 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <p className="mt-3 rounded-sm border border-white/10 bg-black/40 px-3 py-2 text-xs text-white/85 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>
           Schematic: synthetic tracks to illustrate the workflow, not model
           output.
@@ -627,12 +627,16 @@ const CAND = (() => {
   return { origin, ends, score, prob, chosen };
 })();
 
-function scoreColour(n: number): string {
-  const a = [99, 102, 241];
-  const b = [251, 146, 60];
+function ramp2(a: number[], b: number[], n: number): string {
   const c = a.map((x, i) => Math.round(x + (b[i] - x) * n));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
+
+/** score: indigo to orange */
+const scoreColour = (n: number) => ramp2([99, 102, 241], [251, 146, 60], n);
+
+/** probability: dim green to lime (a different ramp, so it does not read as the score) */
+const probColour = (n: number) => ramp2([42, 92, 84], [163, 230, 53], n);
 
 function CandidateArrows({
   mode,
@@ -658,8 +662,8 @@ function CandidateArrows({
           colour = scoreColour((score[k] - lo) / (hi - lo || 1));
           w = 1.5;
         } else if (mode === "prob") {
-          colour = INDIGO;
-          w = 0.5 + 5 * (prob[k] / pMax);
+          colour = probColour(prob[k] / pMax);
+          w = 1.5;
         } else if (mode === "pick") {
           const on = k === chosen;
           colour = on ? YELLOW : "rgba(165,180,252,0.22)";
@@ -714,7 +718,8 @@ export function StepChoiceFigure() {
       title: "3. Probabilities",
       tone: "text-green-300",
       mode: "prob",
-      caption: "Softmax: exp(score), normalised. Thicker means more likely.",
+      caption:
+        "Softmax: exp(score), normalised. Brighter green means more likely.",
       alt: "The same candidates drawn thicker where they are more likely to be chosen.",
     },
     {
@@ -1101,9 +1106,12 @@ const TRIP_GOALS: XY[] = (() => {
   return out;
 })();
 
+const SQUARE_BIG =
+  "block rounded-sm border border-white/10 bg-[#050214] w-auto h-auto max-h-[40dvh] lg:max-h-[30dvh] mx-auto aspect-square";
+
 export function HeadingOutFigure() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
       <Fig
         title="Smooth, winding turns"
         tone="text-indigo-300"
@@ -1111,7 +1119,7 @@ export function HeadingOutFigure() {
       >
         <svg
           viewBox="0 0 100 100"
-          className={SQUARE}
+          className={SQUARE_BIG}
           role="img"
           aria-label="Two tracks: a jittery one that changes direction at random and a smooth, curving one."
         >
@@ -1140,7 +1148,7 @@ export function HeadingOutFigure() {
       >
         <svg
           viewBox="0 0 100 100"
-          className={SQUARE}
+          className={SQUARE_BIG}
           role="img"
           aria-label="Outbound tracks fanning away from the nest in every direction inside a dashed range circle."
         >
@@ -1167,11 +1175,49 @@ export function HeadingOutFigure() {
           <Nest />
         </svg>
       </Fig>
+    </div>
+  );
+}
 
+// ---------------------------------------------------------------------------
+// Section 11: the trip goal
+// ---------------------------------------------------------------------------
+
+const GOAL_POINT: XY = [80, 24];
+
+/** A track pulled towards a goal: the bearing is re-aimed from the current position each step. */
+const GOAL_TRACK: XY[] = (() => {
+  const rand = mulberry32(41);
+  let [x, y] = NEST_C;
+  const first = Math.atan2(GOAL_POINT[1] - y, GOAL_POINT[0] - x) + 0.5;
+  let h = first;
+  let turn = 0;
+  const pts: XY[] = [[x, y]];
+  for (let i = 0; i < 90; i++) {
+    turn = 0.9 * turn + gaussian(rand) * 0.05;
+    const bearing = Math.atan2(GOAL_POINT[1] - y, GOAL_POINT[0] - x);
+    turn += 0.07 * Math.sin(bearing - h);
+    h += turn;
+    x += Math.cos(h) * 0.95;
+    y += Math.sin(h) * 0.95;
+    pts.push([r1(x), r1(y)]);
+    if (Math.hypot(GOAL_POINT[0] - x, GOAL_POINT[1] - y) < 3) break;
+  }
+  return pts;
+})();
+
+export function GoalFigure() {
+  const bearings = [
+    Math.floor(GOAL_TRACK.length * 0.2),
+    Math.floor(GOAL_TRACK.length * 0.5),
+    Math.floor(GOAL_TRACK.length * 0.8),
+  ];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
       <Fig
-        title="Optional: a trip goal"
+        title="Drawn once per trip"
         tone="text-yellow-300"
-        caption="Off by default. If on, each trip’s goal is drawn from within the range, favouring good habitat. Blurred knowledge and avoiding recent patches are optional too."
+        caption="A weighted random draw from within the range, favouring good habitat. Each trip gets a fresh draw, so trips head for different peaks."
       >
         <svg
           viewBox="0 0 100 100"
@@ -1200,6 +1246,96 @@ export function HeadingOutFigure() {
             />
           ))}
           <Nest />
+        </svg>
+      </Fig>
+
+      <Fig
+        title="A constant pull"
+        tone="text-orange-300"
+        caption="On every step the pull points at the goal from where the animal is now, so it corrects if the animal overshoots. By default it steers only the outbound leg; returning always heads for the nest."
+      >
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="A track from the nest curving towards a goal, with dashed lines from points along it to the goal."
+        >
+          {bearings.map((i) => (
+            <line
+              key={i}
+              x1={GOAL_TRACK[i][0]}
+              y1={GOAL_TRACK[i][1]}
+              x2={GOAL_POINT[0]}
+              y2={GOAL_POINT[1]}
+              stroke="rgba(255,255,255,0.35)"
+              strokeDasharray="2.5 2"
+            />
+          ))}
+          <path
+            d={pathOf(GOAL_TRACK)}
+            fill="none"
+            stroke={ORANGE}
+            strokeWidth={1.4}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <circle
+            cx={GOAL_POINT[0]}
+            cy={GOAL_POINT[1]}
+            r={3.2}
+            fill={YELLOW}
+            stroke="#050214"
+            strokeWidth={0.8}
+          />
+          <text
+            x={GOAL_POINT[0]}
+            y={GOAL_POINT[1] - 6}
+            fontSize={6}
+            fill={YELLOW}
+            textAnchor="middle"
+          >
+            goal
+          </text>
+          <Nest />
+        </svg>
+      </Fig>
+
+      <Fig
+        title="Why a sampled point?"
+        tone="text-indigo-300"
+        caption="The habitat-weighted average of symmetric peaks is the nest itself, so it gives no pull at all. A sampled point lands near one peak or another."
+      >
+        <svg
+          viewBox="0 0 100 100"
+          className={SQUARE}
+          role="img"
+          aria-label="Landscape with four symmetric peaks: the weighted average sits on the nest, while sampled goals land near individual peaks."
+        >
+          <FieldHeat field={FIELDS.L4} />
+          <circle
+            cx={50}
+            cy={50}
+            r={9}
+            fill="none"
+            stroke={ORANGE}
+            strokeWidth={1.6}
+            strokeDasharray="3 2.5"
+          />
+          {TRIP_GOALS.slice(0, 4).map(([x, y], i) => (
+            <circle
+              key={i}
+              cx={x}
+              cy={y}
+              r={2.6}
+              fill={ORANGE}
+              stroke="#fff"
+              strokeWidth={0.9}
+            />
+          ))}
+          <Nest />
+          <text x={50} y={27} fontSize={6.5} fill={ORANGE} textAnchor="middle">
+            average = nest
+          </text>
         </svg>
       </Fig>
     </div>
