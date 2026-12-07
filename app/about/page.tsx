@@ -81,7 +81,7 @@ export default function AboutPage() {
                   <br />
                   <br />
                   UK based, originally from Sheffield, I now live in Belfast
-                  with my fiancé and our baby daughter. When I&apos;m not
+                  with my fiancé and our daughter. When I&apos;m not
                   working, you can find me exploring nature, enjoying a coffee,
                   or spending time with my family.
                 </p>
